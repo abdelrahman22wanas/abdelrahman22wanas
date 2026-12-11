@@ -1,0 +1,463 @@
+#!/usr/bin/env python3
+"""Render the Spider-Verse themed profile cards.
+
+Everything on the profile README is a hand-rendered, animated SVG built from
+data/profile.json (who I am) and data/contributions.json (my GitHub
+activity, refreshed by scripts/fetch_contributions.py). No third-party card
+services: nothing can rate-limit, go down or drift from the palette.
+
+Palette: Spidey red + Spidey blue on a night-city navy.
+"""
+import datetime as dt
+import json
+import math
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'cards'
+PROFILE = json.loads((ROOT / 'data/profile.json').read_text())
+
+# ---------------------------------------------------------------- palette --
+BG = '#070b1a'
+PANEL = '#0d1430'
+LINE = '#1c2550'
+RED = '#e3262f'
+RED_D = '#9b0f16'
+BLUE = '#2156d9'
+BLUE_L = '#5aa2ff'
+INK = '#eef1fb'
+MUTED = '#8a94bd'
+
+SANS = "'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif"
+MONO = "ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace"
+
+STYLE = f"""
+text{{font-family:{SANS};fill:{INK}}}
+.mono{{font-family:{MONO}}}
+.muted{{fill:{MUTED}}}
+.red{{fill:{RED}}}
+.blue{{fill:{BLUE_L}}}
+.b{{font-weight:800}}
+.fade{{opacity:0;animation:fade .7s ease forwards}}
+.draw{{stroke-dasharray:var(--len,1200);stroke-dashoffset:var(--len,1200);animation:draw 2.4s ease forwards}}
+.bob{{animation:bob 3.6s ease-in-out infinite}}
+.pulse{{animation:pulse 2.2s ease-in-out infinite}}
+.blink{{animation:blink 1s steps(1) infinite}}
+@keyframes fade{{from{{opacity:0;transform:translateY(8px)}}to{{opacity:1;transform:none}}}}
+@keyframes draw{{to{{stroke-dashoffset:0}}}}
+@keyframes bob{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(14px)}}}}
+@keyframes pulse{{0%,100%{{opacity:.35}}50%{{opacity:1}}}}
+@keyframes spin{{to{{transform:rotate(360deg)}}}}
+@keyframes blink{{50%{{opacity:0}}}}
+@keyframes grow{{from{{transform:scaleX(0)}}to{{transform:scaleX(1)}}}}
+@media (prefers-reduced-motion:reduce){{*{{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}}}}
+"""
+
+
+def esc(v):
+    return escape(str(v), {'"': '&quot;'})
+
+
+def svg(name, w, h, body, title, extra_defs=''):
+    doc = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+           f'role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>'
+           f'<defs><style>{STYLE}</style>{DEFS}{extra_defs}</defs>{body}</svg>\n')
+    (OUT / f'{name}.svg').write_text(doc)
+
+
+DEFS = f"""
+<linearGradient id="suit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{RED}"/><stop offset=".5" stop-color="{RED_D}"/><stop offset="1" stop-color="{BLUE}"/></linearGradient>
+<linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="{RED}"/><stop offset="1" stop-color="{BLUE_L}"/></linearGradient>
+<linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1233"/><stop offset="1" stop-color="{BG}"/></linearGradient>
+<pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="{BLUE}" opacity=".22"/></pattern>
+<pattern id="rdots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="{RED}" opacity=".25"/></pattern>
+"""
+
+
+def t(x, y, s, size=14, cls='', anchor='start', extra=''):
+    return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" class="{cls}" text-anchor="{anchor}" {extra}>{esc(s)}</text>'
+
+
+def frame(w, h, accent=RED):
+    """Card background: night panel, halftone, comic-style offset border."""
+    return (f'<rect x="6" y="6" width="{w-8}" height="{h-8}" rx="14" fill="{accent}" opacity=".9"/>'
+            f'<rect x="1" y="1" width="{w-8}" height="{h-8}" rx="14" fill="url(#night)" stroke="{INK}" stroke-opacity=".12"/>'
+            f'<rect x="1" y="1" width="{w-8}" height="{h-8}" rx="14" fill="url(#dots)"/>')
+
+
+def web(cx, cy, r, spokes=12, rings=6, a0=0.0, a1=2 * math.pi, color=INK, opacity=.35, delay=0.0, width=1.1):
+    """A spider web: straight radial spokes + rings that sag between spokes."""
+    out = []
+    angles = [a0 + (a1 - a0) * i / spokes for i in range(spokes + (0 if a1 - a0 >= 2 * math.pi - 1e-6 else 1))]
+    for i, a in enumerate(angles):
+        x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+        out.append(f'<path class="draw" style="--len:{r:.0f};animation-delay:{delay + i * .05:.2f}s" '
+                   f'd="M{cx:.1f} {cy:.1f}L{x:.1f} {y:.1f}"/>')
+    closed = len(angles) == spokes and a1 - a0 >= 2 * math.pi - 1e-6
+    for k in range(1, rings + 1):
+        rr = r * k / rings
+        pts = angles + ([angles[0] + 2 * math.pi] if closed else [])
+        d = f'M{cx + rr * math.cos(pts[0]):.1f} {cy + rr * math.sin(pts[0]):.1f}'
+        for a, b in zip(pts, pts[1:]):
+            m = (a + b) / 2
+            sag = rr * .82  # pull the midpoint toward the centre: the classic droop
+            d += (f'Q{cx + sag * math.cos(m):.1f} {cy + sag * math.sin(m):.1f} '
+                  f'{cx + rr * math.cos(b):.1f} {cy + rr * math.sin(b):.1f}')
+        length = rr * (a1 - a0) * 1.1
+        out.append(f'<path class="draw" style="--len:{length:.0f};animation-delay:{delay + .6 + k * .12:.2f}s" d="{d}"/>')
+    return f'<g fill="none" stroke="{color}" stroke-opacity="{opacity}" stroke-width="{width}">{"".join(out)}</g>'
+
+
+def spider(x, y, s=1.0, color=INK):
+    legs = []
+    for side in (-1, 1):
+        for i, (a, b) in enumerate([(-38, -70), (-14, -30), (10, 20), (32, 60)]):
+            legs.append(f'M0 {-2 + i * 3}L{side * 16} {a * .45 + i}L{side * 24} {b * .4 + i * 2}')
+    return (f'<g transform="translate({x} {y}) scale({s})" fill="{color}" stroke="{color}" stroke-width="1.8" '
+            f'stroke-linecap="round" fill-rule="evenodd"><path fill="none" d="{" ".join(legs)}"/>'
+            f'<ellipse cx="0" cy="-6" rx="4.5" ry="5"/><ellipse cx="0" cy="7" rx="6.5" ry="9"/></g>')
+
+
+def chip(x, y, label, color, size=12):
+    w = len(label) * size * .62 + 22
+    return (f'<g><rect x="{x}" y="{y}" width="{w:.0f}" height="{size + 14}" rx="{(size + 14) / 2}" fill="{color}" '
+            f'fill-opacity=".14" stroke="{color}" stroke-opacity=".8"/>'
+            f'{t(x + w / 2, y + size + 6, label, size, "mono", "middle")}</g>', w)
+
+
+def wrap(text, width):
+    lines, cur = [], ''
+    for word in text.split():
+        if len(cur) + len(word) + 1 > width and cur:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = f'{cur} {word}'.strip()
+    return lines + [cur] if cur else lines
+
+
+# ------------------------------------------------------------------ cards --
+def hero():
+    w, h = 900, 330
+    p = PROFILE
+    body = [frame(w, h, RED)]
+    body.append(web(w - 8, 0, 300, spokes=9, rings=7, a0=math.pi / 2, a1=math.pi, opacity=.3))
+    body.append(web(0, h, 170, spokes=6, rings=5, a0=-math.pi / 2, a1=0, color=BLUE_L, opacity=.25, delay=.8))
+    # hanging spider on a thread
+    body.append(f'<g class="bob"><line x1="815" y1="0" x2="815" y2="150" stroke="{INK}" stroke-opacity=".5"/>'
+                f'{spider(815, 165, 1.4, RED)}</g>')
+    # emblem block
+    body.append(f'<g class="fade" style="animation-delay:.1s"><rect x="40" y="40" width="64" height="64" rx="12" '
+                f'fill="url(#suit)"/>{t(72, 82, p["handle"], 26, "b mono", "middle")}</g>')
+    first, last = p['name'].split(' ', 1)
+    body.append(f'<g class="fade" style="animation-delay:.3s"><text x="40" y="170" font-size="54" class="b" '
+                f'letter-spacing="-1"><tspan fill="{INK}">{esc(first.upper())} </tspan>'
+                f'<tspan fill="{RED}">{esc(last.upper())}</tspan></text></g>')
+    # role rotator: each role owns a third of a 9s cycle
+    n = len(p['roles'])
+    anim = []
+    for i, role in enumerate(p['roles']):
+        anim.append(f'<text x="40" y="212" font-size="22" class="mono blue" opacity="0">&gt; {esc(role)}'
+                    f'<animate attributeName="opacity" dur="{n * 3}s" repeatCount="indefinite" '
+                    f'values="0;1;1;0;0" keyTimes="0;.03;.3;.333;1" begin="{i * 3}s"/></text>')
+    body.append(''.join(anim))
+    body.append(t(40, 252, f'“{p["tagline"]}”', 16, 'muted', extra='font-style="italic"'))
+    # bottom ticker
+    ticker = f'◆ {p["location"]}   ◆ {p["roles"][0]}   ◆ {p["status"]}   ◆ github.com/{p["username"]}   '
+    body.append(f'<rect x="1" y="{h - 52}" width="{w - 8}" height="36" fill="{RED}" opacity=".92"/>'
+                f'<clipPath id="tk"><rect x="1" y="{h - 52}" width="{w - 8}" height="36"/></clipPath>'
+                f'<g clip-path="url(#tk)"><g>'
+                f'<animateTransform attributeName="transform" type="translate" from="0 0" to="-{len(ticker) * 8.4:.0f} 0" dur="18s" repeatCount="indefinite"/>'
+                + ''.join(t(20 + j * len(ticker) * 8.4, h - 29, ticker, 14, 'mono b') for j in range(3))
+                + '</g></g>')
+    svg('hero', w, h, ''.join(body), f'{p["name"]}: {", ".join(p["roles"])}. {p["location"]}.')
+
+
+def about():
+    w, h = 900, 250
+    body = [frame(w, h, BLUE)]
+    body.append(f'<circle cx="34" cy="30" r="6" fill="{RED}"/><circle cx="54" cy="30" r="6" fill="#f2b632"/>'
+                f'<circle cx="74" cy="30" r="6" fill="{BLUE_L}"/>')
+    body.append(t(450, 35, f'~/{PROFILE["username"]} — spider-sense --whoami', 13, 'mono muted', 'middle'))
+    body.append(f'<line x1="1" y1="50" x2="{w - 7}" y2="50" stroke="{INK}" stroke-opacity=".1"/>')
+    for i, line in enumerate(PROFILE['about']):
+        y = 84 + i * 30
+        d = .3 + i * .55
+        color = RED if i % 2 == 0 else BLUE_L
+        body.append(f'<g class="fade" style="animation-delay:{d:.2f}s">'
+                    f'{t(30, y, "›", 16, "mono b", extra=f"fill=\"{color}\"")}{t(52, y, line, 15, "mono")}</g>')
+    y = 84 + len(PROFILE['about']) * 30
+    body.append(f'<rect class="blink" x="30" y="{y - 14}" width="10" height="18" fill="{RED}"/>')
+    body.append(web(w - 8, h - 8, 120, spokes=5, rings=4, a0=math.pi, a1=1.5 * math.pi, opacity=.25, delay=.4))
+    svg('about', w, h, ''.join(body), 'About: ' + ' '.join(PROFILE['about']))
+
+
+def sense():
+    """Spider-sense radar: skills plotted as blips, offense in red, defense in blue."""
+    w, h = 900, 360
+    items = PROFILE['sense']
+    body = [frame(w, h, RED)]
+    cx, cy, R = 190, 186, 140
+    body.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="{BG}" fill-opacity=".6"/>')
+    body.append(web(cx, cy, R, spokes=len(items), rings=4, color=BLUE_L, opacity=.35))
+    # sweep
+    body.append(f'<g transform="translate({cx} {cy})"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite"/>'
+                f'<path d="M0 0L{R} 0A{R} {R} 0 0 0 {R * math.cos(-.6):.1f} {R * math.sin(-.6):.1f}Z" fill="{RED}" fill-opacity=".28"/>'
+                f'<line x1="0" y1="0" x2="{R}" y2="0" stroke="{RED}" stroke-width="2"/></g></g>')
+    # radar polygon
+    pts = []
+    for i, s in enumerate(items):
+        a = -math.pi / 2 + 2 * math.pi * i / len(items)
+        r = R * s['level']
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a), s, a))
+    poly = ' '.join(f'{x:.1f},{y:.1f}' for x, y, *_ in pts)
+    body.append(f'<polygon class="fade" style="animation-delay:1.2s" points="{poly}" fill="url(#suit)" '
+                f'fill-opacity=".35" stroke="{INK}" stroke-opacity=".7"/>')
+    for i, (x, y, s, a) in enumerate(pts):
+        c = RED if s['side'] == 'offense' else BLUE_L
+        body.append(f'<circle class="pulse" style="animation-delay:{i * .27:.2f}s" cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{c}"/>')
+    body.append(spider(cx, cy, .7, INK))
+    # legend bars
+    x0 = 380
+    body.append(t(x0, 52, 'SPIDER-SENSE', 13, 'mono muted', extra='letter-spacing="3"'))
+    body.append(t(x0, 80, 'Threat radar', 24, 'b'))
+    for i, s in enumerate(items):
+        y = 112 + i * 28
+        c = RED if s['side'] == 'offense' else BLUE_L
+        tag = 'ATK' if s['side'] == 'offense' else 'DEF'
+        body.append(f'<g class="fade" style="animation-delay:{.4 + i * .12:.2f}s">'
+                    f'{t(x0, y + 5, tag, 11, "mono b", extra=f"fill=\"{c}\"")}{t(x0 + 38, y + 5, s["name"], 14)}'
+                    f'<rect x="{x0 + 230}" y="{y - 5}" width="250" height="8" rx="4" fill="{LINE}"/>'
+                    f'<rect x="{x0 + 230}" y="{y - 5}" width="{250 * s["level"]:.0f}" height="8" rx="4" fill="{c}" '
+                    f'style="transform-origin:{x0 + 230}px 0;animation:grow 1.2s {.6 + i * .12:.2f}s ease both"/></g>')
+    svg('spider-sense', w, h, ''.join(body),
+        'Spider-sense skill radar: ' + ', '.join(f'{s["name"]} ({s["side"]})' for s in items))
+
+
+def stack():
+    groups = PROFILE['stack']
+    w = 900
+    body = []
+    y = 70
+    rows = []
+    for gi, (group, tools) in enumerate(groups.items()):
+        color = RED if gi % 2 == 0 else BLUE_L
+        rows.append(f'<g class="fade" style="animation-delay:{gi * .25:.2f}s">'
+                    f'{t(30, y + 18, f"[ {group.upper()} ]", 13, "mono b", extra=f"fill=\"{color}\"")}')
+        x = 190
+        for tool in tools:
+            c, cw = chip(x, y, tool, color)
+            if x + cw > w - 40:
+                x, y = 190, y + 36
+                c, cw = chip(x, y, tool, color)
+            rows.append(c)
+            x += cw + 10
+        rows.append('</g>')
+        y += 52
+    h = y + 10
+    body.append(frame(w, h, BLUE))
+    body.append(web(w - 8, 0, 110, spokes=5, rings=4, a0=math.pi / 2, a1=math.pi, opacity=.25))
+    body.append(t(30, 44, 'WEB-SHOOTER LOADOUT', 13, 'mono muted', extra='letter-spacing="3"'))
+    body += rows
+    svg('stack', w, h, ''.join(body), 'Tech stack: ' + '; '.join(f'{g}: {", ".join(v)}' for g, v in groups.items()))
+
+
+def load_days():
+    path = ROOT / 'data/contributions.json'
+    if not path.exists():
+        return None
+    return json.loads(path.read_text()).get('days') or None
+
+
+def streaks(days):
+    cur = best = run = 0
+    for d in days:
+        run = run + 1 if d['count'] > 0 else 0
+        best = max(best, run)
+    for d in reversed(days):
+        if d['count'] > 0:
+            cur += 1
+        elif cur or d is not days[-1]:  # today may still be empty
+            break
+    return cur, best
+
+
+def web_calendar():
+    """365 days of contributions woven into a web: 53 week-spokes, 7 weekday rings."""
+    w, h = 900, 420
+    days = load_days()
+    body = [frame(w, h, RED)]
+    cx, cy, R0, R1 = 225, 212, 48, 178
+    body.append(web(cx, cy, R1 + 12, spokes=12, rings=7, color=BLUE_L, opacity=.18, width=1))
+    body.append(t(470, 56, 'THE WEB I SPUN THIS YEAR', 13, 'mono muted', extra='letter-spacing="3"'))
+    if not days:
+        body.append(t(470, 92, 'Weaving…', 26, 'b'))
+        body.append(t(470, 124, 'Contribution data syncs on the next workflow run.', 14, 'muted'))
+        body.append(spider(cx, cy, 1.2, RED))
+        svg('web-calendar', w, h, ''.join(body), 'Contribution web: awaiting first data sync.')
+        return
+    first = dt.date.fromisoformat(days[0]['date'])
+    offset = (first.weekday() + 1) % 7  # GitHub weeks start on Sunday
+    weeks = (len(days) + offset + 6) // 7
+    top = max(d['count'] for d in days) or 1
+    palette = [LINE, '#3b2a6b', BLUE, RED_D, RED]
+    dots = []
+    for i, d in enumerate(days):
+        k = i + offset
+        wk, wd = divmod(k, 7)
+        a = -math.pi / 2 + 2 * math.pi * wk / weeks
+        r = R0 + (R1 - R0) * wd / 6
+        lvl = d.get('level', 0)
+        size = 2.2 + 3.6 * math.sqrt(d['count'] / top) if d['count'] else 1.6
+        dots.append(f'<circle cx="{cx + r * math.cos(a):.1f}" cy="{cy + r * math.sin(a):.1f}" r="{size:.1f}" '
+                    f'fill="{palette[min(lvl, 4)]}"><title>{d["date"]}: {d["count"]}</title></circle>')
+    body.append(f'<g class="fade" style="animation-delay:.6s">{"".join(dots)}</g>')
+    # month labels around the rim
+    seen = set()
+    for i, d in enumerate(days):
+        date = dt.date.fromisoformat(d['date'])
+        if date.day == 1 and date.month not in seen:
+            seen.add(date.month)
+            wk = (i + offset) // 7
+            a = -math.pi / 2 + 2 * math.pi * wk / weeks
+            body.append(t(cx + (R1 + 24) * math.cos(a), cy + (R1 + 24) * math.sin(a) + 4,
+                          date.strftime('%b').upper(), 10, 'mono muted', 'middle'))
+    total = sum(d['count'] for d in days)
+    active = sum(1 for d in days if d['count'])
+    cur, best = streaks(days)
+    busiest = max(days, key=lambda d: d['count'])
+    body.append(spider(cx, cy, .9, RED))
+    stats = [('Contributions', f'{total:,}', RED), ('Active days', f'{active}', BLUE_L),
+             ('Current streak', f'{cur}d', RED), ('Longest streak', f'{best}d', BLUE_L)]
+    for i, (label, value, c) in enumerate(stats):
+        x = 470 + (i % 2) * 200
+        y = 110 + (i // 2) * 96
+        body.append(f'<g class="fade" style="animation-delay:{.3 + i * .15:.2f}s">'
+                    f'<rect x="{x}" y="{y - 30}" width="185" height="80" rx="10" fill="{PANEL}" stroke="{c}" stroke-opacity=".6"/>'
+                    f'{t(x + 16, y + 10, value, 30, "b", extra=f"fill=\"{c}\"")}{t(x + 16, y + 34, label.upper(), 11, "mono muted")}</g>')
+    bdate = dt.date.fromisoformat(busiest['date']).strftime('%d %b %Y')
+    body.append(t(470, 330, f'Busiest day  ·  {bdate}  ·  {busiest["count"]} contributions', 13, 'mono'))
+    legend = ''.join(f'<circle cx="{470 + i * 22}" cy="362" r="6" fill="{c}"/>' for i, c in enumerate(palette))
+    body.append(legend + t(590, 366, 'less → more   ·   rings = Sun→Sat, spokes = weeks', 11, 'mono muted'))
+    svg('web-calendar', w, h, ''.join(body),
+        f'Contribution web for the last {len(days)} days: {total} contributions, {active} active days, '
+        f'current streak {cur} days, longest streak {best} days.')
+
+
+def project_cards():
+    for i, p in enumerate(PROFILE['projects']):
+        w, h = 440, 170
+        accent = RED if i % 2 == 0 else BLUE
+        acc_l = RED if i % 2 == 0 else BLUE_L
+        body = [frame(w, h, accent)]
+        body.append(web(w - 8, 0, 70, spokes=4, rings=3, a0=math.pi / 2, a1=math.pi, opacity=.3, delay=.2))
+        body.append(t(22, 38, f'#{i + 1:02d}', 12, 'mono b', extra=f'fill="{acc_l}"'))
+        body.append(t(22, 64, p['name'], 19, 'b'))
+        for j, line in enumerate(wrap(p['desc'], 50)[:2]):
+            body.append(t(22, 90 + j * 19, line, 13, 'muted'))
+        x = 22
+        for s in p['stack']:
+            c, cw = chip(x, 124, s, acc_l, 11)
+            body.append(c)
+            x += cw + 8
+        tag = 'LIVE ↗' if p.get('live') else 'CODE ↗'
+        body.append(t(w - 26, h - 22, tag, 11, 'mono b', 'end', extra=f'fill="{acc_l}"'))
+        svg(f'project-{i + 1:02d}', w, h, ''.join(body), f'{p["name"]}: {p["desc"]}')
+
+
+def timeline():
+    items = PROFILE['timeline']
+    w, h = 900, 70 + len(items) * 92
+    body = [frame(w, h, BLUE)]
+    body.append(t(30, 44, 'SWING LOG', 13, 'mono muted', extra='letter-spacing="3"'))
+    xs = [60, 90, 60, 90, 60]
+    pts = [(xs[i % len(xs)], 92 + i * 92) for i in range(len(items))]
+    # the web-line swings between nodes as a sagging curve
+    d = f'M{pts[0][0]} 50'
+    prev = (pts[0][0], 50)
+    for x, y in pts:
+        d += f'Q{(prev[0] + x) / 2 + 40} {(prev[1] + y) / 2} {x} {y}'
+        prev = (x, y)
+    body.append(f'<path class="draw" style="--len:{h * 1.4:.0f}" d="{d}" fill="none" stroke="url(#bar)" stroke-width="2.5"/>')
+    for i, ((x, y), it) in enumerate(zip(pts, items)):
+        c = RED if i % 2 == 0 else BLUE_L
+        body.append(f'<g class="fade" style="animation-delay:{.5 + i * .4:.2f}s">'
+                    f'<circle cx="{x}" cy="{y}" r="9" fill="{BG}" stroke="{c}" stroke-width="3"/>'
+                    f'<circle class="pulse" cx="{x}" cy="{y}" r="4" fill="{c}"/>'
+                    f'{t(140, y - 14, it["when"].upper(), 12, "mono b", extra=f"fill=\"{c}\"")}'
+                    f'{t(140, y + 10, it["title"], 19, "b")}'
+                    f'{t(140, y + 32, it["org"] + "  ·  " + it["detail"], 13, "muted")}</g>')
+    svg('timeline', w, h, ''.join(body), 'Experience: ' + '; '.join(f'{i["when"]} {i["title"]}, {i["org"]}' for i in items))
+
+
+def certs():
+    w = 900
+    rows, x, y = [], 30, 70
+    for i, c in enumerate(PROFILE['certs']):
+        color = RED if i % 2 == 0 else BLUE_L
+        g, cw = chip(x, y, c, color, 12)
+        if x + cw > w - 30:
+            x, y = 30, y + 38
+            g, cw = chip(x, y, c, color, 12)
+        rows.append(f'<g class="fade" style="animation-delay:{i * .06:.2f}s">{g}</g>')
+        x += cw + 10
+    h = y + 52
+    body = [frame(w, h, RED), t(30, 44, 'BADGES EARNED', 13, 'mono muted', extra='letter-spacing="3"')] + rows
+    svg('certs', w, h, ''.join(body), 'Certifications: ' + ', '.join(PROFILE['certs']))
+
+
+def contact_cards():
+    items = [('portfolio', 'Portfolio', 'see the full suit'), ('linkedin', 'LinkedIn', 'connect'),
+             ('email', 'Email', 'send a signal'), ('cv', 'Resume / CV', 'download')]
+    for i, (key, label, sub) in enumerate(items):
+        w, h = 215, 78
+        c = RED if i % 2 == 0 else BLUE
+        cl = RED if i % 2 == 0 else BLUE_L
+        body = [frame(w, h, c),
+                f'<g class="pulse"><circle cx="34" cy="38" r="13" fill="{cl}" fill-opacity=".2" stroke="{cl}"/></g>',
+                spider(34, 37, .45, cl), t(58, 36, label, 15, 'b'), t(58, 54, sub + ' ↗', 11, 'mono muted')]
+        svg(f'link-{key}', w, h, ''.join(body), f'{label}: {sub}')
+
+
+def footer():
+    w, h = 900, 170
+    body = [f'<rect width="{w}" height="{h}" fill="url(#night)"/>',
+            f'<circle cx="720" cy="60" r="38" fill="{RED}" opacity=".85"/>',
+            f'<circle cx="720" cy="60" r="38" fill="url(#rdots)"/>']
+    # skyline silhouette, deterministic
+    x, bld = 0, []
+    heights = [60, 95, 70, 120, 80, 140, 65, 100, 150, 75, 110, 85, 130, 60, 90, 115, 70, 105, 80, 125]
+    widths = [40, 55, 35, 50, 45, 60, 38, 52, 44, 58]
+    i = 0
+    while x < w:
+        bw, bh = widths[i % len(widths)], heights[i % len(heights)]
+        bld.append(f'<rect x="{x}" y="{h - bh}" width="{bw}" height="{bh}"/>')
+        for wy in range(h - bh + 12, h - 8, 16):
+            for wx in range(x + 8, x + bw - 8, 12):
+                if (wx * 7 + wy * 3 + i) % 5 == 0:
+                    bld.append(f'<rect class="pulse" style="animation-delay:{(wx + wy) % 17 / 7:.2f}s" x="{wx}" y="{wy}" '
+                               f'width="4" height="6" fill="{BLUE_L}" opacity=".7"/>')
+        x += bw + 2
+        i += 1
+    body.append(f'<g fill="#050816">{"".join(bld)}</g>')
+    # web-line swing across the skyline
+    body.append(f'<path class="draw" style="--len:1100" d="M0 80Q300 150 560 40T900 30" fill="none" stroke="{INK}" stroke-opacity=".55" stroke-width="1.5"/>')
+    body.append(spider(560, 52, .9, RED))
+    body.append(t(30, 40, f'// {PROFILE["username"]} · {PROFILE["location"]}', 12, 'mono muted'))
+    stamp = dt.date.today().strftime('%d %b %Y')
+    body.append(t(30, 60, f'cards re-spun daily · last {stamp}', 11, 'mono muted'))
+    svg('footer', w, h, ''.join(body), 'Night-city skyline with a web line. Cards refresh daily.')
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    for old in OUT.glob('*.svg'):
+        old.unlink()
+    for fn in (hero, about, sense, stack, web_calendar, project_cards, timeline, certs, contact_cards, footer):
+        fn()
+    print('rendered', len(list(OUT.glob('*.svg'))), 'cards')
+
+
+if __name__ == '__main__':
+    main()
