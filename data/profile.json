@@ -1,0 +1,55 @@
+{
+  "username": "abdelrahman22wanas",
+  "name": "Abdelrahman Wanas",
+  "handle": "AW",
+  "location": "Cairo, Egypt",
+  "tagline": "With great access comes great responsibility.",
+  "roles": ["Cybersecurity Engineer", "Penetration Tester", "Security Researcher"],
+  "status": "Open to opportunities",
+  "about": [
+    "I sit where offense meets defense: break it to understand it, then harden it.",
+    "Every system is an attack surface first, mapped before it is secured.",
+    "Ethical hacking, pentesting, vulnerability assessment, applied crypto.",
+    "I also build in Java, Python and full-stack web, security-first at every layer.",
+    "Technical member, IEEE AIU Student Branch, Cyber Security Track."
+  ],
+  "sense": [
+    {"name": "Recon & OSINT", "side": "offense", "level": 0.86},
+    {"name": "Web App Pentesting", "side": "offense", "level": 0.82},
+    {"name": "Exploitation", "side": "offense", "level": 0.72},
+    {"name": "Cryptography", "side": "offense", "level": 0.70},
+    {"name": "SIEM / Splunk SPL", "side": "defense", "level": 0.84},
+    {"name": "Threat Detection", "side": "defense", "level": 0.76},
+    {"name": "Incident Response", "side": "defense", "level": 0.68},
+    {"name": "Secure Development", "side": "defense", "level": 0.80}
+  ],
+  "stack": {
+    "Security": ["Kali Linux", "Metasploit", "Burp Suite", "Wireshark", "Nmap", "Splunk", "OWASP"],
+    "Languages": ["Python", "Java", "JavaScript", "TypeScript", "C/C++", "PHP", "SQL", "Verilog"],
+    "Web": ["React", "Node.js", "FastAPI", "Spring Boot", "Tailwind"],
+    "Infra": ["Linux", "Docker", "Git", "MySQL", "MongoDB", "scikit-learn"]
+  },
+  "projects": [
+    {"name": "Secure Authentication System", "stack": ["Java", "Crypto"], "desc": "Hashing, salting and session management built against common credential attacks.", "repo": "Secure-Authentication-System"},
+    {"name": "Smart City Transportation", "stack": ["React", "FastAPI", "ML"], "desc": "Cairo modeled as a weighted graph: routing via classic algorithms and ML optimization.", "repo": "Smart-City-Transportation-Network-Optimization", "live": "https://smart-city-transportation-network-o.vercel.app/"},
+    {"name": "Simple Encryption Tool", "stack": ["Java", "Crypto"], "desc": "CLI applying Caesar, XOR and substitution ciphers to demonstrate classical cryptography.", "repo": "Simple-Encryption-Tool"},
+    {"name": "CareFlow Web App", "stack": ["HTML", "CSS", "JS"], "desc": "Healthcare booking with separate user/admin flows and privilege-enforced dashboards.", "repo": "Smart-Booking-System", "live": "https://smart-booking-system-nine.vercel.app/"},
+    {"name": "Hospital Patient Management", "stack": ["Java", "RDBMS"], "desc": "Records, appointments and staff access with defense-in-depth data protection.", "repo": "Hospital-Patient-Management-System"},
+    {"name": "Chat Application", "stack": ["Java", "Sockets"], "desc": "Real-time multi-user client-server chat built on socket programming.", "repo": "ChatApp"},
+    {"name": "Customer Churn & LTV", "stack": ["Python", "ML"], "desc": "ML pipeline predicting churn and lifetime value with classification and regression.", "repo": "Customer-Churn-Prediction-Customer-Lifetime-Value-Prediction-Machine-Learning-Project-"},
+    {"name": "Academic Advising System", "stack": ["Java"], "desc": "Schedule planner enforcing prerequisites, credit hours and degree requirements.", "repo": "Advising-System", "live": "https://advising-system.vercel.app/"},
+    {"name": "E-Learning Platform", "stack": ["Java", "OOP"], "desc": "LMS for instructors and students with role-based access control.", "repo": "E-Learning-Platform"}
+  ],
+  "timeline": [
+    {"when": "Jul 2026", "title": "Splunk Enterprise Security Intern", "org": "Connect Professional Services", "detail": "SIEM config, SPL log analysis, correlation rules, anomaly detection, IR"},
+    {"when": "Aug 2025", "title": "Technical Member, Cyber Security Track", "org": "IEEE AIU Student Branch", "detail": "Network security, ethical hacking, workshops, threat research, CTFs"},
+    {"when": "Aug 2023", "title": "B.Sc. Computer Engineering, Cyber Security", "org": "Alamein International University", "detail": "Security major, systems, networks, cryptography"}
+  ],
+  "certs": ["Splunk Enterprise Security", "Introduction to Cyber Attacks", "Core Java Programming", "Linux & Shell Scripting", "Introduction to RDBMS", "Java OOP & Inheritance", "Data Structures", "Machine Learning for All", "OOP Using C++", "Python for Everybody", "Digital Design with Verilog", "VLSI Chip Design", "Probability & Data with R", "Web Development", "JDBC", "JavaFX Essentials"],
+  "links": {
+    "portfolio": "https://abdelrahman22wanasgithubio-git-main-abdelrahman22wanas-projects.vercel.app/",
+    "linkedin": "https://www.linkedin.com/in/abdelrahman-wanas-87681b337",
+    "email": "mailto:abdelrahman22wanas@gmail.com",
+    "cv": "https://drive.google.com/file/d/16yKNTsFmdU9MbAYEQvVA6mDcs6pA85Ht/view?usp=sharing"
+  }
+}
