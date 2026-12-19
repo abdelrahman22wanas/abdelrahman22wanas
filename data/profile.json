@@ -292,19 +292,28 @@
       "when": "Jul 2026",
       "title": "Splunk Enterprise Security Intern",
       "org": "Connect Professional Services",
-      "detail": "SIEM config, SPL log analysis, correlation rules, anomaly detection, IR"
+      "detail": "SIEM config, SPL log analysis, correlation rules, anomaly detection, IR",
+      "hero": "stark",
+      "chapter": "First Real Mission",
+      "story": "Suits up with a real SIEM: hunting in SPL, writing rules, answering incidents."
     },
     {
       "when": "Aug 2025",
       "title": "Technical Member, Cyber Security Track",
       "org": "IEEE AIU Student Branch",
-      "detail": "Network security, ethical hacking, workshops, threat research, CTFs"
+      "detail": "Network security, ethical hacking, workshops, threat research, CTFs",
+      "hero": "cap",
+      "chapter": "Assembling the Team",
+      "story": "Joins a crew of defenders: workshops, CTF nights and threat research together."
     },
     {
       "when": "Aug 2023",
-      "title": "B.Sc. Computer Engineering, Cyber Security",
+      "title": "B.Sc. Computer Eng., Cyber Security",
       "org": "Alamein International University",
-      "detail": "Security major, systems, networks, cryptography"
+      "detail": "Security major, systems, networks, cryptography",
+      "hero": "spidey",
+      "chapter": "Origin Story",
+      "story": "A curious kid gets bitten by the security bug and starts studying how systems break."
     }
   ],
   "certs": [
@@ -456,5 +465,13 @@
     "shirt": "#5a3a2a",
     "collar": "#efe2c4",
     "pants": "#c9b38a"
+  },
+  "timeline_next": {
+    "when": "Next",
+    "hero": "strange",
+    "chapter": "Phase 4: Coming Soon",
+    "title": "Your team, maybe?",
+    "org": "Open to opportunities",
+    "story": "Out of every future I looked at, the best one is the one we build securely together."
   }
 }

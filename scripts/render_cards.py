@@ -694,28 +694,83 @@ def project_cards():
 
 
 def timeline():
-    items = PROFILE['timeline']
-    w, h = 900, 70 + len(items) * 92
+    """The saga so far: four comic panels, one per phase, each with its hero.
+
+    Pixel-me runs along the bottom from phase to phase on a 12s loop; the
+    panel he stands under lights up and its caption pops in.
+    """
+    items = sorted(PROFILE['timeline'], key=lambda i: dt.datetime.strptime(i['when'], '%b %Y'))
+    items = items + [PROFILE['timeline_next']]
+    n, loop = len(items), 12
+    w, h = 900, 418
+    pw, gap, x0, top = 200, 12, 26, 62
+    defs = (f'<radialGradient id="arcglow"><stop offset="0" stop-color="{ARC}" stop-opacity=".6"/>'
+            f'<stop offset="1" stop-color="{ARC}" stop-opacity="0"/></radialGradient>')
     body = [frame(w, h, BLUE)]
-    body.append(t(30, 44, 'SWING LOG', 13, 'mono muted', extra='letter-spacing="3"'))
-    xs = [60, 90, 60, 90, 60]
-    pts = [(xs[i % len(xs)], 92 + i * 92) for i in range(len(items))]
-    # the web-line swings between nodes as a sagging curve
-    d = f'M{pts[0][0]} 50'
-    prev = (pts[0][0], 50)
-    for x, y in pts:
-        d += f'Q{(prev[0] + x) / 2 + 40} {(prev[1] + y) / 2} {x} {y}'
-        prev = (x, y)
-    body.append(f'<path class="draw" style="--len:{h * 1.4:.0f}" d="{d}" fill="none" stroke="url(#bar)" stroke-width="2.5"/>')
-    for i, ((x, y), it) in enumerate(zip(pts, items)):
-        c = RED if i % 2 == 0 else BLUE_L
-        body.append(f'<g class="fade" style="animation-delay:{.5 + i * .4:.2f}s">'
-                    f'<circle cx="{x}" cy="{y}" r="9" fill="{BG}" stroke="{c}" stroke-width="3"/>'
-                    f'<circle class="pulse" cx="{x}" cy="{y}" r="4" fill="{c}"/>'
-                    f'{t(140, y - 14, it["when"].upper(), 12, "mono b", extra=f"fill=\"{c}\"")}'
-                    f'{t(140, y + 10, it["title"], 19, "b")}'
-                    f'{t(140, y + 32, it["org"] + "  ·  " + it["detail"], 13, "muted")}</g>')
-    svg('timeline', w, h, ''.join(body), 'Experience: ' + '; '.join(f'{i["when"]} {i["title"]}, {i["org"]}' for i in items))
+    body.append(t(26, 40, 'THE SAGA SO FAR  ·  EXPERIENCE', 13, 'mono b', extra=f'fill="{INK}" letter-spacing="3"'))
+    body.append(t(w - 30, 40, 'phase by phase', 12, 'mono muted', 'end'))
+    hero_colour = {'spidey': RED, 'cap': CAP_RED, 'stark': GOLD, 'strange': '#ff8a1f'}
+    centres = []
+    for i, it in enumerate(items):
+        x = x0 + i * (pw + gap)
+        cx = x + pw / 2
+        centres.append(cx)
+        c = hero_colour[it['hero']]
+        on, off = i / n, (i + 1) / n
+        # panel lights up while I'm standing under it
+        glow = (f'<animate attributeName="stroke-opacity" values=".25;.25;1;1;.25;.25" '
+                f'keyTimes="0;{max(on, .001):.3f};{on + .02:.3f};{off - .02:.3f};{off:.3f};1" dur="{loop}s" repeatCount="indefinite"/>')
+        body.append(f'<g class="fade" style="animation-delay:{.05 + i * .1:.2f}s">'
+                    f'<rect x="{x}" y="{top}" width="{pw}" height="268" rx="6" fill="{PANEL}" stroke="{c}" stroke-width="2.5" stroke-opacity=".25">{glow}</rect>'
+                    f'<rect x="{x}" y="{top}" width="{pw}" height="24" rx="6" fill="{c}" opacity=".9"/>'
+                    + t(x + 10, top + 17, f'PHASE {i + 1}' if it['when'] != 'Next' else 'PHASE 4', 11, 'mono b', extra='fill="#05060c" letter-spacing="2"')
+                    + t(x + pw - 10, top + 17, it['when'].upper(), 11, 'mono b', 'end', extra='fill="#05060c"'))
+        # emblem
+        ey = top + 72
+        if it['hero'] == 'spidey':
+            body.append(f'<circle cx="{cx}" cy="{ey}" r="30" fill="#05060c" stroke="{RED}" stroke-width="2"/>'
+                        + web(cx, ey, 28, spokes=8, rings=3, color=INK, opacity=.35, delay=.3) + spider(cx, ey + 2, .8, RED))
+        elif it['hero'] == 'cap':
+            body.append(shield(cx, ey, 30))
+        elif it['hero'] == 'stark':
+            body.append(arc_reactor(cx, ey, 24))
+        else:
+            body.append(portal(cx, ey, 26, 4, ('1;1', '0;1')))
+        body.append(t(cx, top + 128, it['chapter'].upper(), 12, 'mono b', 'middle', extra=f'fill="{c}" letter-spacing="1"'))
+        for j, line in enumerate(wrap(it['title'], 24)[:2]):
+            body.append(t(x + 12, top + 152 + j * 18, line, 14, 'b'))
+        body.append(t(x + 12, top + 190, wrap(it['org'], 32)[0], 11, 'muted'))
+        body.append('</g>')
+        # comic narration caption pops in when I arrive
+        lines = wrap(it['story'], 31)[:4]
+        cy0 = top + 202
+        cap = (f'<rect x="{x + 8}" y="{cy0}" width="{pw - 16}" height="{14 + 14 * len(lines)}" fill="#ffe14d" stroke="#05060c" stroke-width="2"/>'
+               + ''.join(t(x + 15, cy0 + 16 + k * 14, ln, 11, '', extra='fill="#05060c" font-style="italic"') for k, ln in enumerate(lines)))
+        body.append(f'<g opacity=".35"><animate attributeName="opacity" values=".35;.35;1;1;.35;.35" '
+                    f'keyTimes="0;{max(on, .001):.3f};{on + .03:.3f};{off - .02:.3f};{off:.3f};1" dur="{loop}s" repeatCount="indefinite"/>{cap}</g>')
+    # the road: a web line from phase to phase
+    gy = top + 268 + 62
+    body.append(f'<path class="draw" style="--len:900" d="M{x0} {gy}H{w - 34}" stroke="{INK}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="6 5"/>')
+    for i, cx in enumerate(centres):
+        body.append(f'<circle cx="{cx}" cy="{gy}" r="6" fill="{BG}" stroke="{hero_colour[items[i]["hero"]]}" stroke-width="3"/>')
+    # pixel me running along the line, pausing under each panel
+    px = 3
+    sw, sh = len(SPRITE[0]) * px, len(SPRITE) * px
+    path = f'M{centres[0]} {gy}H{centres[-1]}'
+    pts, times = [], []
+    for i in range(n):
+        p_ = i / (n - 1)
+        a, b = i / n, (i + 1) / n
+        pts += [p_, p_]
+        times += [a + (.04 if i else 0), b - .04 if i < n - 1 else 1]
+    pts, times = pts[:], times[:]
+    times[0] = 0
+    body.append(f'<g><animateMotion path="{path}" dur="{loop}s" repeatCount="indefinite" calcMode="linear" '
+                f'keyPoints="{";".join(f"{v:.3f}" for v in pts)}" keyTimes="{";".join(f"{v:.3f}" for v in times)}"/>'
+                f'{avatar(-sw / 2, -sh - 3, PROFILE["avatar"], px)}</g>')
+    svg('timeline', w, h, ''.join(body),
+        'Experience as a four-phase saga: ' + '; '.join(f'Phase {i + 1}, {it["chapter"]}: {it["title"]}, {it["org"]} ({it["when"]})'
+                                                       for i, it in enumerate(items)), defs)
 
 
 def certs():
