@@ -81,6 +81,7 @@ DEFS = f"""
 <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1233"/><stop offset="1" stop-color="{BG}"/></linearGradient>
 <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="{BLUE}" opacity=".22"/></pattern>
 <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5262"/><stop offset="1" stop-color="#171b24"/></linearGradient>
+<radialGradient id="portalglow"><stop offset=".7" stop-color="#ff8a1f" stop-opacity=".45"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
 <radialGradient id="glow"><stop offset="0" stop-color="{DOOM}" stop-opacity=".55"/><stop offset="1" stop-color="{DOOM}" stop-opacity="0"/></radialGradient>
 <pattern id="rdots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="{RED}" opacity=".25"/></pattern>
 """
@@ -172,41 +173,48 @@ def wrap(text, width):
 
 
 # ------------------------------------------------------------------ cards --
-# 16x21 sprite. Letters map to colours from profile.json -> avatar; K = outline.
-SPRITE = [
-    '....KKKKKKK.....',
-    '...KHHHHHHHK....',
-    '..KHHHHHHHHHK...',
-    '..KHHHHHHHHHK...',
-    '..KHSSSSSSSHK...',
-    '.KSSSSSSSSSSSK..',
-    '.KSSWESSSWESSK..',
-    '.KSCSSSSSSSCSK..',
-    '..KSSSMMMSSSK...',
-    '...KSSSSSSSK....',
-    '....KKSSSKK.....',
-    '...KRRRRRRRK....',
-    '..KRRRWRWRRRK...',
-    '.KBKRRRKRRRK....',
-    '.KBKRRKKKRRK....',
-    '.KBKRRRKRRRK....',
-    '.KSKRRRRRRRK....',
-    '..K.KJJJJJK.....',
-    '....KJJKJJK.....',
-    '....KJJKJJK.....',
-    '...KKKK.KKKK....',
-]
+# 19x22 sprite drawn from my GitHub photo: curly hair, dark shades, moustache and
+# goatee, brown polo with a cream collar and cuffs, backpack straps, khakis.
+# Letters map to colours (see avatar()); K = outline, '.' = transparent.
+SPRITE = [r.ljust(19, '.') for r in [
+    '.....KKKKKKK......',
+    '...KKHhHHhHHKK....',
+    '..KHHhHHHhHHhHK...',
+    '.KHhHHhHHhHHHhHK..',
+    '.KHHHhHHHHHhHHHK..',
+    '.KHHSSSSSSSSSHHK..',
+    '..KGGGGGSGGGGGK...',
+    '..KSGGgGSGGgGSK...',
+    '..KSSSSSSSSSSSK...',
+    '..KSSSMMMMMSSSK...',
+    '..KSSSSmmmSSSSK...',
+    '...KSSSMMMSSSK....',
+    '....KKKSSSKKK.....',
+    '...KCCCPSPCCCK....',
+    '..KPPAPPPPPPAPPK..',
+    '.KPKPAPPPPPPAPK...',
+    '.KCKPAPPPPPPAPK...',
+    '.KSKPPPPPPPPPPK...',
+    '..K.KTTTTTTTTK....',
+    '....KTTTKKTTTK....',
+    '....KTTTKKTTTK....',
+    '...KNNNNKKNNNNK...',
+]]
 # waving arm, two frames: (x, y, colour letter)
 ARM = [
-    [(12, 12, 'B'), (13, 11, 'B'), (13, 10, 'B'), (13, 9, 'S'), (14, 9, 'S'), (13, 8, 'S'), (14, 8, 'S')],
-    [(12, 12, 'B'), (13, 12, 'B'), (14, 11, 'B'), (14, 10, 'S'), (15, 10, 'S'), (14, 9, 'S'), (15, 9, 'S')],
+    [(15, 14, 'P'), (16, 13, 'P'), (16, 12, 'C'), (16, 11, 'S'), (17, 11, 'S'), (16, 10, 'S'), (17, 10, 'S')],
+    [(15, 14, 'P'), (16, 13, 'P'), (17, 12, 'C'), (17, 11, 'S'), (18, 11, 'S'), (17, 10, 'S'), (18, 10, 'S')],
 ]
 
 
-def avatar(x, y, look, px=6):
-    """A small 8-bit me: hoodie in Spidey colours, idle bounce, blink and a wave."""
-    pal = {'K': '#05060c', 'H': look['hair'], 'S': look['skin'], 'W': '#ffffff', 'E': '#1b120c',
-           'C': '#e06a6a', 'M': '#7a1d22', 'R': look['hoodie'], 'B': look['sleeve'], 'J': look.get('jeans', '#1a2f6b')}
+def avatar(x, y, look, px=6, loop=None):
+    """A small 8-bit me: idle bounce, blink-free shades, and a two-frame wave."""
+    pal = {'K': '#05060c', 'H': look['hair'], 'h': look.get('curl', '#3b2b20'), 'S': look['skin'],
+           'G': '#0b0b10', 'g': '#6f8196', 'M': look.get('beard', '#2a1d14'), 'm': '#8a4a3a',
+           'C': look.get('collar', '#efe2c4'), 'P': look['shirt'], 'A': '#151515',
+           'T': look.get('pants', '#c9b38a'), 'N': '#2a2a2a'}
+    width = len(SPRITE[0])
+
     def cell(cx, cy, c):
         return f'<rect x="{cx * px}" y="{cy * px}" width="{px}" height="{px}" fill="{pal[c]}"/>'
 
@@ -217,25 +225,40 @@ def avatar(x, y, look, px=6):
         for a, b, _ in pts:
             for da, db in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 n = (a + da, b + db)
-                if n not in own and 0 <= n[1] < len(SPRITE) and 0 <= n[0] < 17 and \
-                        (n[0] >= 16 or SPRITE[n[1]][n[0]] == '.'):
+                if n not in own and 0 <= n[1] < len(SPRITE) and 0 <= n[0] <= width and \
+                        (n[0] >= width or SPRITE[n[1]][n[0]] == '.'):
                     ring.add(n)
         return ''.join(cell(a, b, 'K') for a, b in ring) + ''.join(cell(a, b, c) for a, b, c in pts)
 
     body = ''.join(cell(cx, cy, c) for cy, row in enumerate(SPRITE) for cx, c in enumerate(row) if c != '.')
-    # eyes closed overlay, shown for a beat every few seconds
-    lids = ''.join(cell(cx, 6, 'S') for cx in (4, 5, 9, 10)) + ''.join(
-        f'<rect x="{cx * px}" y="{6 * px + px // 2 - 1}" width="{px}" height="2" fill="#05060c"/>' for cx in (4, 5, 9, 10))
     frames = ''.join(
         f'<g visibility="{"visible" if i == 0 else "hidden"}"><animate attributeName="visibility" '
         f'values="{"visible;hidden" if i == 0 else "hidden;visible"}" dur=".9s" calcMode="discrete" repeatCount="indefinite"/>'
         f'{outline(f)}</g>' for i, f in enumerate(ARM))
     return (f'<g transform="translate({x} {y})"><g shape-rendering="crispEdges">'
             f'<animateTransform attributeName="transform" type="translate" values="0 0;0 -{px}" dur="1.2s" '
-            f'calcMode="discrete" repeatCount="indefinite"/>'
-            f'<rect x="{px}" y="{len(SPRITE) * px}" width="{14 * px}" height="{px // 2}" fill="#000" opacity=".35"/>'
-            f'{body}{frames}<g visibility="hidden"><animate attributeName="visibility" values="hidden;visible;hidden" '
-            f'keyTimes="0;.9;.96" dur="3.5s" calcMode="discrete" repeatCount="indefinite"/>{lids}</g></g></g>')
+            f'calcMode="discrete" repeatCount="indefinite"/>{body}{frames}</g></g>')
+
+
+def portal(cx, cy, r, dur, opens):
+    """Sling-ring portal: counter-rotating rings of orange sparks that open, hold and close."""
+    vals, keys = opens
+    rings = []
+    for k, (rr, dash, width, colour, spin) in enumerate((
+            (r, '2 7', 5, '#ff8a1f', 3), (r - 7, '1 5', 3, '#ffd166', -4.5),
+            (r + 6, '10 16', 2, '#ff5a1f', 6), (r - 14, '3 11', 2, '#ffb347', -8))):
+        rings.append(f'<circle r="{rr}" fill="none" stroke="{colour}" stroke-width="{width}" stroke-dasharray="{dash}" '
+                     f'stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" '
+                     f'from="0" to="{360 if spin > 0 else -360}" dur="{abs(spin)}s" repeatCount="indefinite"/></circle>')
+    sparks = ''.join(
+        f'<circle r="2" fill="#ffd166"><animateMotion dur="{1.4 + (i % 3) * .3:.1f}s" repeatCount="indefinite" begin="{i * .17:.2f}s" '
+        f'path="M{r * math.cos(a):.1f} {r * math.sin(a):.1f}l{24 * math.cos(a + 1.2):.1f} {24 * math.sin(a + 1.2):.1f}"/>'
+        f'<animate attributeName="opacity" values="1;0" dur="{1.4 + (i % 3) * .3:.1f}s" begin="{i * .17:.2f}s" repeatCount="indefinite"/></circle>'
+        for i, a in enumerate(2 * math.pi * j / 14 for j in range(14)))
+    return (f'<g transform="translate({cx} {cy})"><g>'
+            f'<animateTransform attributeName="transform" type="scale" values="{vals}" keyTimes="{keys}" dur="{dur}s" repeatCount="indefinite"/>'
+            f'<circle r="{r + 18}" fill="url(#portalglow)"/><circle r="{r - 4}" fill="#120a1e" opacity=".85"/>'
+            f'{"".join(rings)}{sparks}</g></g>')
 
 
 def speech_bubble(x, y, text, tail_to, px=5):
@@ -257,7 +280,7 @@ def speech_bubble(x, y, text, tail_to, px=5):
         f'width="{px * 2 - 4}" height="{px * 2 - 4}" fill="{paper}"/>' for k in range(steps))
     return (f'<g transform="translate({x} {y})"><g shape-rendering="crispEdges">'
             f'<animateTransform attributeName="transform" type="scale" values="0;0;1.25;.92;1.05;1;1;0" '
-            f'keyTimes="0;.06;.13;.17;.2;.23;.92;1" dur="6s" repeatCount="indefinite"/>'
+            f'keyTimes="0;.22;.26;.28;.3;.32;.79;.81" dur="8s" repeatCount="indefinite"/>'
             f'{tail}{shape(0, ink)}{shape(3, paper)}'
             f'<rect x="{x0 + 6}" y="{y0 + h - 9}" width="{w - 12}" height="3" fill="#f2c94c"/>'
             f'<text y="9" font-size="24" text-anchor="middle" class="mono b" fill="{RED}" letter-spacing="1">{esc(text)}</text>'
@@ -274,12 +297,21 @@ def hero():
     body.append(f'<g class="bob"><line x1="866" y1="0" x2="866" y2="70" stroke="{INK}" stroke-opacity=".5"/>'
                 f'{spider(866, 80, .8, RED)}</g>')
     # me, standing in front of a Doom sigil, saying hello
-    px = 7
-    sw, sh = 16 * px, len(SPRITE) * px
-    ax, ay = 712, h - 52 - sh - 4
-    body.append(sigil(ax + sw / 2, ay + sh / 2 - 4, 66))
-    body.append(avatar(ax, ay, p['avatar'], px))
-    body.append(speech_bubble(ax - 44, ay - 46, p['avatar'].get('says', 'HELLO!'), (ax + 18, ay + 18)))
+    # me, stepping out of a sling-ring portal to say hello; everything runs on one 8s loop
+    px, loop = 6, 8
+    sw, sh = len(SPRITE[0]) * px, len(SPRITE) * px
+    pcx, pcy, pr = 762, 150, 90
+    body.append(portal(pcx, pcy, pr, loop, ('0;0;1.12;1;1;1.1;0', '0;.02;.1;.13;.86;.9;1')))
+    ax, ay = pcx - sw / 2 + 6, pcy - sh / 2 + 4
+    body.append(f'<clipPath id="ring"><circle cx="{pcx}" cy="{pcy}" r="{pr - 3}"/></clipPath>'
+                f'<g clip-path="url(#ring)"><g>'
+                f'<animateTransform attributeName="transform" type="translate" '
+                f'values="0 {sh + 40};0 {sh + 40};0 -10;0 0;0 0;0 {sh + 40};0 {sh + 40}" '
+                f'keyTimes="0;.12;.19;.22;.82;.87;1" dur="{loop}s" repeatCount="indefinite"/>'
+                f'{avatar(ax, ay, p["avatar"], px)}</g></g>')
+    bubble = speech_bubble(pcx - 110, 52, p['avatar'].get('says', 'HELLO!'), (pcx - 40, pcy - 40))
+    body.append(f'<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.22;.23;.8;.81;1" '
+                f'dur="{loop}s" repeatCount="indefinite"/>{bubble}</g>')
     body.append(t(40, 62, "// hi there, I'm", 15, 'mono muted'))
     first, last = p['name'].split(' ', 1)
     body.append(f'<g class="fade" style="animation-delay:.3s"><text x="40" y="118" font-size="46" class="b" '
