@@ -41,7 +41,8 @@ SANS = "'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace"
 
 STYLE = f"""
-text{{font-family:{SANS};fill:{INK}}}
+text{{font-family:{SANS}}}
+text:where(:not([fill])){{fill:{INK}}}
 .mono{{font-family:{MONO}}}
 .muted{{fill:{MUTED}}}
 .red{{fill:{RED}}}
@@ -171,81 +172,96 @@ def wrap(text, width):
 
 
 # ------------------------------------------------------------------ cards --
-def avatar(cx, cy, look):
-    """A 2D comic-style me: hoodie in Spidey colours, waving hello.
-
-    cx, cy is the centre of the head. Looks come from profile.json -> avatar.
-    """
-    skin, hair, hoodie, sleeve = look['skin'], look['hair'], look['hoodie'], look['sleeve']
-    ol = 'stroke="#05060c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'
-    out = []
-    # torso: hoodie with a web print on the chest
-    out.append(f'<path d="M{cx - 58} {cy + 150}C{cx - 58} {cy + 70} {cx - 40} {cy + 46} {cx} {cy + 46}'
-               f'C{cx + 40} {cy + 46} {cx + 58} {cy + 70} {cx + 58} {cy + 150}Z" fill="{hoodie}" {ol}/>')
-    out.append(f'<g fill="none" stroke="#05060c" stroke-opacity=".45" stroke-width="1.4">'
-               + ''.join(f'<path d="M{cx} {cy + 96}L{cx + 30 * math.cos(a):.1f} {cy + 96 + 30 * math.sin(a):.1f}"/>'
-                         for a in (math.pi * k / 4 for k in range(8)))
-               + f'<circle cx="{cx}" cy="{cy + 96}" r="11"/><circle cx="{cx}" cy="{cy + 96}" r="21"/></g>')
-    out.append(spider(cx, cy + 96, .45, '#05060c'))
-    # hood behind the neck, drawstrings
-    out.append(f'<path d="M{cx - 30} {cy + 50}Q{cx} {cy + 70} {cx + 30} {cy + 50}" fill="none" {ol}/>'
-               f'<path d="M{cx - 10} {cy + 60}v22M{cx + 10} {cy + 60}v22" stroke="{WHITE_}" stroke-width="2.5"/>')
-    # left arm resting
-    out.append(f'<path d="M{cx - 50} {cy + 72}Q{cx - 74} {cy + 110} {cx - 66} {cy + 150}" fill="none" stroke="#05060c" stroke-width="22" stroke-linecap="round"/>'
-               f'<path d="M{cx - 50} {cy + 72}Q{cx - 74} {cy + 110} {cx - 66} {cy + 150}" fill="none" stroke="{sleeve}" stroke-width="16" stroke-linecap="round"/>')
-    # right arm waving, pivoting at the shoulder
-    sx, sy = cx + 48, cy + 70
-    out.append(f'<g><animateTransform attributeName="transform" type="rotate" values="0 {sx} {sy};-16 {sx} {sy};0 {sx} {sy};-16 {sx} {sy};0 {sx} {sy};0 {sx} {sy}" '
-               f'keyTimes="0;.1;.2;.3;.4;1" dur="3s" repeatCount="indefinite"/>'
-               f'<path d="M{sx} {sy}Q{sx + 34} {sy - 10} {sx + 40} {sy - 58}" fill="none" stroke="#05060c" stroke-width="22" stroke-linecap="round"/>'
-               f'<path d="M{sx} {sy}Q{sx + 34} {sy - 10} {sx + 40} {sy - 58}" fill="none" stroke="{sleeve}" stroke-width="16" stroke-linecap="round"/>'
-               f'<g transform="translate({sx + 41} {sy - 72})" fill="{skin}" {ol}>'
-               f'<rect x="-12" y="-6" width="24" height="22" rx="9"/>'
-               + ''.join(f'<rect x="{-12 + k * 6.5:.1f}" y="-20" width="6" height="18" rx="3"/>' for k in range(4))
-               + '<rect x="9" y="2" width="14" height="7" rx="3.5" transform="rotate(-35 9 5)"/></g></g>')
-    # neck + head
-    out.append(f'<rect x="{cx - 10}" y="{cy + 28}" width="20" height="22" fill="{skin}" {ol}/>')
-    out.append(f'<ellipse cx="{cx - 36}" cy="{cy + 4}" rx="7" ry="10" fill="{skin}" {ol}/>'
-               f'<ellipse cx="{cx + 36}" cy="{cy + 4}" rx="7" ry="10" fill="{skin}" {ol}/>')
-    out.append(f'<path d="M{cx - 36} {cy - 6}C{cx - 36} {cy - 44} {cx + 36} {cy - 44} {cx + 36} {cy - 6}'
-               f'C{cx + 36} {cy + 26} {cx + 20} {cy + 40} {cx} {cy + 40}C{cx - 20} {cy + 40} {cx - 36} {cy + 26} {cx - 36} {cy - 6}Z" fill="{skin}" {ol}/>')
-    if look.get('beard'):
-        out.append(f'<path d="M{cx - 34} {cy + 4}C{cx - 32} {cy + 30} {cx - 18} {cy + 42} {cx} {cy + 42}'
-                   f'C{cx + 18} {cy + 42} {cx + 32} {cy + 30} {cx + 34} {cy + 4}C{cx + 26} {cy + 24} {cx + 12} {cy + 26} {cx} {cy + 26}'
-                   f'C{cx - 12} {cy + 26} {cx - 26} {cy + 24} {cx - 34} {cy + 4}Z" fill="{hair}" {ol}/>')
-    # hair: short, swept, comic spikes
-    out.append(f'<path d="M{cx - 38} {cy - 2}C{cx - 44} {cy - 40} {cx - 20} {cy - 56} {cx + 4} {cy - 52}'
-               f'L{cx + 10} {cy - 62}L{cx + 16} {cy - 50}C{cx + 36} {cy - 48} {cx + 46} {cy - 28} {cx + 38} {cy - 2}'
-               f'C{cx + 30} {cy - 24} {cx + 10} {cy - 30} {cx - 6} {cy - 26}C{cx - 20} {cy - 24} {cx - 30} {cy - 16} {cx - 38} {cy - 2}Z" fill="{hair}" {ol}/>')
-    # eyes with a blink, brows, smile
-    for ex in (cx - 14, cx + 14):
-        out.append(f'<g transform="translate({ex} {cy + 2})"><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 .1;1 1" '
-                   f'keyTimes="0;.92;.96;1" dur="4s" repeatCount="indefinite"/><ellipse rx="7" ry="8" fill="#fff" {ol.replace("3", "2", 1)}/>'
-                   f'<circle cx="1.5" cy="1" r="3.6" fill="#1b120c"/><circle cx="3" cy="-1" r="1.2" fill="#fff"/></g></g>')
-    out.append(f'<path d="M{cx - 22} {cy - 12}q8 -5 14 -1M{cx + 8} {cy - 13}q8 -4 14 1" fill="none" stroke="{hair}" stroke-width="3.5" stroke-linecap="round"/>')
-    if look.get('glasses'):
-        out.append(f'<g fill="none" stroke="#05060c" stroke-width="2.6"><rect x="{cx - 25}" y="{cy - 7}" width="21" height="17" rx="6"/>'
-                   f'<rect x="{cx + 4}" y="{cy - 7}" width="21" height="17" rx="6"/><path d="M{cx - 4} {cy}h8"/></g>')
-    out.append(f'<path d="M{cx - 13} {cy + 20}Q{cx} {cy + 32} {cx + 13} {cy + 20}Q{cx} {cy + 26} {cx - 13} {cy + 20}Z" fill="#7a1d22" {ol.replace("3", "2", 1)}/>')
-    out.append(f'<ellipse cx="{cx - 23}" cy="{cy + 16}" rx="6" ry="3.5" fill="{RED}" opacity=".35"/>'
-               f'<ellipse cx="{cx + 23}" cy="{cy + 16}" rx="6" ry="3.5" fill="{RED}" opacity=".35"/>')
-    return ''.join(out)
+# 16x21 sprite. Letters map to colours from profile.json -> avatar; K = outline.
+SPRITE = [
+    '....KKKKKKK.....',
+    '...KHHHHHHHK....',
+    '..KHHHHHHHHHK...',
+    '..KHHHHHHHHHK...',
+    '..KHSSSSSSSHK...',
+    '.KSSSSSSSSSSSK..',
+    '.KSSWESSSWESSK..',
+    '.KSCSSSSSSSCSK..',
+    '..KSSSMMMSSSK...',
+    '...KSSSSSSSK....',
+    '....KKSSSKK.....',
+    '...KRRRRRRRK....',
+    '..KRRRWRWRRRK...',
+    '.KBKRRRKRRRK....',
+    '.KBKRRKKKRRK....',
+    '.KBKRRRKRRRK....',
+    '.KSKRRRRRRRK....',
+    '..K.KJJJJJK.....',
+    '....KJJKJJK.....',
+    '....KJJKJJK.....',
+    '...KKKK.KKKK....',
+]
+# waving arm, two frames: (x, y, colour letter)
+ARM = [
+    [(12, 12, 'B'), (13, 11, 'B'), (13, 10, 'B'), (13, 9, 'S'), (14, 9, 'S'), (13, 8, 'S'), (14, 8, 'S')],
+    [(12, 12, 'B'), (13, 12, 'B'), (14, 11, 'B'), (14, 10, 'S'), (15, 10, 'S'), (14, 9, 'S'), (15, 9, 'S')],
+]
 
 
-def speech_bubble(x, y, text, tail_to):
-    """Comic 'pop' bubble: jagged burst that scales in, holds, and pops again."""
-    n, R, r = 16, 62, 48
-    pts = ' '.join(f'{(R if k % 2 == 0 else r) * math.cos(math.pi * k / n) * 1.25:.1f},'
-                   f'{(R if k % 2 == 0 else r) * math.sin(math.pi * k / n) * .72:.1f}' for k in range(2 * n))
+def avatar(x, y, look, px=6):
+    """A small 8-bit me: hoodie in Spidey colours, idle bounce, blink and a wave."""
+    pal = {'K': '#05060c', 'H': look['hair'], 'S': look['skin'], 'W': '#ffffff', 'E': '#1b120c',
+           'C': '#e06a6a', 'M': '#7a1d22', 'R': look['hoodie'], 'B': look['sleeve'], 'J': look.get('jeans', '#1a2f6b')}
+    def cell(cx, cy, c):
+        return f'<rect x="{cx * px}" y="{cy * px}" width="{px}" height="{px}" fill="{pal[c]}"/>'
+
+    def outline(pts):
+        """Pixel outline around arm cells wherever the body sprite is empty."""
+        own = {(a, b) for a, b, _ in pts}
+        ring = set()
+        for a, b, _ in pts:
+            for da, db in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (a + da, b + db)
+                if n not in own and 0 <= n[1] < len(SPRITE) and 0 <= n[0] < 17 and \
+                        (n[0] >= 16 or SPRITE[n[1]][n[0]] == '.'):
+                    ring.add(n)
+        return ''.join(cell(a, b, 'K') for a, b in ring) + ''.join(cell(a, b, c) for a, b, c in pts)
+
+    body = ''.join(cell(cx, cy, c) for cy, row in enumerate(SPRITE) for cx, c in enumerate(row) if c != '.')
+    # eyes closed overlay, shown for a beat every few seconds
+    lids = ''.join(cell(cx, 6, 'S') for cx in (4, 5, 9, 10)) + ''.join(
+        f'<rect x="{cx * px}" y="{6 * px + px // 2 - 1}" width="{px}" height="2" fill="#05060c"/>' for cx in (4, 5, 9, 10))
+    frames = ''.join(
+        f'<g visibility="{"visible" if i == 0 else "hidden"}"><animate attributeName="visibility" '
+        f'values="{"visible;hidden" if i == 0 else "hidden;visible"}" dur=".9s" calcMode="discrete" repeatCount="indefinite"/>'
+        f'{outline(f)}</g>' for i, f in enumerate(ARM))
+    return (f'<g transform="translate({x} {y})"><g shape-rendering="crispEdges">'
+            f'<animateTransform attributeName="transform" type="translate" values="0 0;0 -{px}" dur="1.2s" '
+            f'calcMode="discrete" repeatCount="indefinite"/>'
+            f'<rect x="{px}" y="{len(SPRITE) * px}" width="{14 * px}" height="{px // 2}" fill="#000" opacity=".35"/>'
+            f'{body}{frames}<g visibility="hidden"><animate attributeName="visibility" values="hidden;visible;hidden" '
+            f'keyTimes="0;.9;.96" dur="3.5s" calcMode="discrete" repeatCount="indefinite"/>{lids}</g></g></g>')
+
+
+def speech_bubble(x, y, text, tail_to, px=5):
+    """Pixel-art speech bubble that pops in comic-style, holds, then pops again."""
+    w = len(text) * 17 + 34
+    h = 46
+    x0, y0 = -w / 2, -h / 2
+    ink, paper = '#05060c', '#fff3b0'
+    # stepped (pixel) corners: outline then fill, both as unions of rectangles
+    shape = lambda inset, fill: (
+        f'<rect x="{x0 + px + inset}" y="{y0 + inset}" width="{w - 2 * px - 2 * inset}" height="{h - 2 * inset}" fill="{fill}"/>'
+        f'<rect x="{x0 + inset}" y="{y0 + px + inset}" width="{w - 2 * inset}" height="{h - 2 * px - 2 * inset}" fill="{fill}"/>')
     tx, ty = tail_to[0] - x, tail_to[1] - y
-    return (f'<g transform="translate({x} {y})"><g>'
+    steps = 4
+    tail = ''.join(
+        f'<rect x="{12 + (tx - 12) * k / steps - px:.0f}" y="{h / 2 - px + (ty - h / 2) * k / steps:.0f}" '
+        f'width="{px * 2}" height="{px * 2}" fill="{ink}"/>'
+        f'<rect x="{12 + (tx - 12) * k / steps - px + 2:.0f}" y="{h / 2 - px + (ty - h / 2) * k / steps + 2:.0f}" '
+        f'width="{px * 2 - 4}" height="{px * 2 - 4}" fill="{paper}"/>' for k in range(steps))
+    return (f'<g transform="translate({x} {y})"><g shape-rendering="crispEdges">'
             f'<animateTransform attributeName="transform" type="scale" values="0;0;1.25;.92;1.05;1;1;0" '
             f'keyTimes="0;.06;.13;.17;.2;.23;.92;1" dur="6s" repeatCount="indefinite"/>'
-            f'<path d="M-10 26L{tx:.0f} {ty:.0f}L18 22Z" fill="#fff8d6" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/>'
-            f'<polygon points="{pts}" fill="#ffe14d" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/>'
-            f'<ellipse rx="54" ry="26" fill="#fff8d6"/>'
-            f'<text y="9" font-size="27" text-anchor="middle" class="b" fill="{RED}" stroke="#05060c" stroke-width="1.2" '
-            f'font-style="italic" letter-spacing="1">{esc(text)}</text></g></g>')
+            f'{tail}{shape(0, ink)}{shape(3, paper)}'
+            f'<rect x="{x0 + 6}" y="{y0 + h - 9}" width="{w - 12}" height="3" fill="#f2c94c"/>'
+            f'<text y="9" font-size="24" text-anchor="middle" class="mono b" fill="{RED}" letter-spacing="1">{esc(text)}</text>'
+            f'</g></g>')
 
 
 def hero():
@@ -258,11 +274,12 @@ def hero():
     body.append(f'<g class="bob"><line x1="866" y1="0" x2="866" y2="70" stroke="{INK}" stroke-opacity=".5"/>'
                 f'{spider(866, 80, .8, RED)}</g>')
     # me, standing in front of a Doom sigil, saying hello
-    hx, hy = 745, 128
-    body.append(sigil(hx, hy + 6, 70))
-    body.append(f'<clipPath id="me"><rect x="1" y="1" width="{w - 8}" height="{h - 52}"/></clipPath>'
-                f'<g clip-path="url(#me)">{avatar(hx, hy, p["avatar"])}</g>')
-    body.append(speech_bubble(hx - 108, 50, p['avatar'].get('says', 'HELLO!'), (hx - 48, hy - 6)))
+    px = 7
+    sw, sh = 16 * px, len(SPRITE) * px
+    ax, ay = 712, h - 52 - sh - 4
+    body.append(sigil(ax + sw / 2, ay + sh / 2 - 4, 66))
+    body.append(avatar(ax, ay, p['avatar'], px))
+    body.append(speech_bubble(ax - 44, ay - 46, p['avatar'].get('says', 'HELLO!'), (ax + 18, ay + 18)))
     body.append(t(40, 62, "// hi there, I'm", 15, 'mono muted'))
     first, last = p['name'].split(' ', 1)
     body.append(f'<g class="fade" style="animation-delay:.3s"><text x="40" y="118" font-size="46" class="b" '

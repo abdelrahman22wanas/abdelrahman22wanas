@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="440" height="176" viewBox="0 0 440 176" role="img" aria-label="Hospital Patient Management: Patient records and appointment scheduling built on hand-rolled data structures."><title>Hospital Patient Management: Patient records and appointment scheduling built on hand-rolled data structures.</title><defs><style>
-text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif;fill:#eef1fb}
+text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif}
+text:where(:not([fill])){fill:#eef1fb}
 .mono{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace}
 .muted{fill:#8a94bd}
 .red{fill:#e3262f}

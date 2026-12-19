@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="374" viewBox="0 0 900 374" role="img" aria-label="Web skills: Frontend: React, Next.js, TypeScript, Vite, Tailwind CSS, React Router, Three.js / R3F, Leaflet, D3; Backend: Node.js, NestJS, Express, FastAPI, Django + DRF, Spring Boot, Vercel Functions, REST APIs; Data: PostgreSQL, Prisma, MySQL, SQLite, H2, Vercel KV, Flyway; Ship: Vercel, Docker, Docker Compose, Fly.io, Swagger / OpenAPI"><title>Web skills: Frontend: React, Next.js, TypeScript, Vite, Tailwind CSS, React Router, Three.js / R3F, Leaflet, D3; Backend: Node.js, NestJS, Express, FastAPI, Django + DRF, Spring Boot, Vercel Functions, REST APIs; Data: PostgreSQL, Prisma, MySQL, SQLite, H2, Vercel KV, Flyway; Ship: Vercel, Docker, Docker Compose, Fly.io, Swagger / OpenAPI</title><defs><style>
-text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif;fill:#eef1fb}
+text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif}
+text:where(:not([fill])){fill:#eef1fb}
 .mono{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace}
 .muted{fill:#8a94bd}
 .red{fill:#e3262f}

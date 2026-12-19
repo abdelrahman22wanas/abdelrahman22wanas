@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="236" viewBox="0 0 900 236" role="img" aria-label="Security toolkit: Offense: Kali Linux, Metasploit, Burp Suite, Nmap, Wireshark, OWASP Top 10; Defense: Splunk ES, SPL, SIEM dashboards, Correlation rules, Incident response; Crypto: PBKDF2, AES-GCM, Salted hashing, Bouncy Castle, JWT, Clerk auth"><title>Security toolkit: Offense: Kali Linux, Metasploit, Burp Suite, Nmap, Wireshark, OWASP Top 10; Defense: Splunk ES, SPL, SIEM dashboards, Correlation rules, Incident response; Crypto: PBKDF2, AES-GCM, Salted hashing, Bouncy Castle, JWT, Clerk auth</title><defs><style>
-text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif;fill:#eef1fb}
+text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif}
+text:where(:not([fill])){fill:#eef1fb}
 .mono{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace}
 .muted{fill:#8a94bd}
 .red{fill:#e3262f}
