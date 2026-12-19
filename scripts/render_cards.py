@@ -7,7 +7,9 @@ activity, refreshed by scripts/fetch_contributions.py). No third-party card
 services: nothing can rate-limit, go down or drift from the palette.
 
 Palette: Spidey red + Spidey blue on a night-city navy, with a touch of
-Doctor Doom: riveted steel and mystic Latverian green.
+Doctor Doom: riveted steel and mystic Latverian green. Three more Avengers
+each own a section: Iron Man (web), Thor (software engineering) and
+Captain America (projects).
 """
 import datetime as dt
 import json
@@ -289,9 +291,9 @@ def stack():
     h = y + 10
     body.append(frame(w, h, BLUE))
     body.append(web(w - 8, 0, 110, spokes=5, rings=4, a0=math.pi / 2, a1=math.pi, opacity=.25))
-    body.append(t(30, 44, 'WEB-SHOOTER LOADOUT', 13, 'mono muted', extra='letter-spacing="3"'))
+    body.append(t(30, 44, 'SPIDER-SENSE ARSENAL  ·  SECURITY', 13, 'mono muted', extra='letter-spacing="3"'))
     body += rows
-    svg('stack', w, h, ''.join(body), 'Tech stack: ' + '; '.join(f'{g}: {", ".join(v)}' for g, v in groups.items()))
+    svg('stack', w, h, ''.join(body), 'Security toolkit: ' + '; '.join(f'{g}: {", ".join(v)}' for g, v in groups.items()))
 
 
 def load_days():
@@ -376,25 +378,182 @@ def web_calendar():
         f'current streak {cur} days, longest streak {best} days.')
 
 
+# ------------------------------------------------------------- avengers --
+GOLD = '#f4c430'
+HOTROD = '#b3121b'
+ARC = '#8ff3ff'
+STORM = '#7fd4ff'
+SILVER = '#c9d2e3'
+CAP_NAVY = '#0b2a5b'
+CAP_RED = '#d21f3c'
+WHITE = '#f5f7fb'
+KIND = {'web': ('WEB', GOLD), 'software': ('SOFTWARE', STORM), 'security': ('SECURITY', RED),
+        'data': ('DATA / ML', '#b58cff'), 'hardware': ('HARDWARE', SILVER)}
+
+
+def shell(w, h, fill, accent, edge=INK):
+    """Offset comic border + custom background, shared by the Avengers cards."""
+    return (f'<rect x="6" y="6" width="{w - 8}" height="{h - 8}" rx="14" fill="{accent}" opacity=".9"/>'
+            f'<rect x="1" y="1" width="{w - 8}" height="{h - 8}" rx="14" fill="{fill}" stroke="{edge}" stroke-opacity=".14"/>')
+
+
+def chip_groups(groups, colors, x0, y0, w, label_w=170, label_fill=None):
+    rows, y = [], y0
+    for gi, (group, tools) in enumerate(groups.items()):
+        color = colors[gi % len(colors)]
+        rows.append(f'<g class="fade" style="animation-delay:{.3 + gi * .22:.2f}s">'
+                    + t(x0, y + 18, group.upper(), 12, 'mono b', extra=f'fill="{label_fill or color}" letter-spacing="1.5"'))
+        x = x0 + label_w
+        for tool in tools:
+            c, cw = chip(x, y, tool, color)
+            if x + cw > w - 34:
+                x, y = x0 + label_w, y + 36
+                c, cw = chip(x, y, tool, color)
+            rows.append(c)
+            x += cw + 9
+        rows.append('</g>')
+        y += 50
+    return ''.join(rows), y
+
+
+def arc_reactor(cx, cy, r):
+    segs = ''.join(
+        f'<path d="M{r * .62 * math.cos(a):.1f} {r * .62 * math.sin(a):.1f}'
+        f'L{r * .9 * math.cos(a):.1f} {r * .9 * math.sin(a):.1f}" />'
+        for a in (2 * math.pi * i / 10 for i in range(10)))
+    return (f'<g transform="translate({cx} {cy})">'
+            f'<circle r="{r * 1.6:.0f}" fill="url(#arcglow)" class="pulse"/>'
+            f'<circle r="{r}" fill="#1a1d26" stroke="{SILVER}" stroke-width="3"/>'
+            f'<g stroke="{ARC}" stroke-width="7" stroke-linecap="round" opacity=".9">{segs}'
+            f'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/></g>'
+            f'<circle r="{r * .42:.1f}" fill="{WHITE}"/><circle r="{r * .42:.1f}" fill="{ARC}" class="pulse"/>'
+            f'<circle r="{r * .2:.1f}" fill="{WHITE}"/></g>')
+
+
+def ironman_web():
+    """Iron Man owns the web stack: hot-rod red and gold armour, arc reactor, HUD."""
+    w = 900
+    defs = (f'<linearGradient id="armor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0507"/>'
+            f'<stop offset=".55" stop-color="#14070a"/><stop offset="1" stop-color="#2b1f05"/></linearGradient>'
+            f'<radialGradient id="arcglow"><stop offset="0" stop-color="{ARC}" stop-opacity=".6"/>'
+            f'<stop offset="1" stop-color="{ARC}" stop-opacity="0"/></radialGradient>')
+    rows, y = chip_groups(PROFILE['web'], [GOLD, '#ff6b5e', GOLD, '#ff6b5e'], 210, 86, w, label_w=120)
+    h = max(y + 16, 300)
+    body = [shell(w, h, 'url(#armor)', HOTROD)]
+    # HUD: corner brackets and a scan line
+    for (x, y0, dx, dy) in ((18, 18, 1, 1), (w - 26, 18, -1, 1), (18, h - 26, 1, -1), (w - 26, h - 26, -1, -1)):
+        body.append(f'<path d="M{x} {y0 + 22 * dy}V{y0}H{x + 22 * dx}" fill="none" stroke="{GOLD}" stroke-width="2"/>')
+    body.append(f'<rect x="10" y="20" width="{w - 26}" height="2" fill="{ARC}" opacity=".35">'
+                f'<animate attributeName="y" values="20;{h - 28};20" dur="7s" repeatCount="indefinite"/></rect>')
+    body.append(arc_reactor(105, h / 2 + 8, 44))
+    body.append(t(105, h / 2 + 86, 'ARC: 100%', 11, 'mono b', 'middle', extra=f'fill="{ARC}"'))
+    body.append(t(210, 44, 'MARK-WEB ARMOR  ·  FULL-STACK WEB', 13, 'mono b', extra=f'fill="{GOLD}" letter-spacing="3"'))
+    body.append(t(210, 66, 'Suited up from the browser to the database, read straight from my repos.', 13, 'muted'))
+    body.append(rows)
+    svg('ironman-web', w, h, ''.join(body),
+        'Web skills: ' + '; '.join(f'{g}: {", ".join(v)}' for g, v in PROFILE['web'].items()), defs)
+
+
+def bolt(x, y, s, delay):
+    return (f'<path d="M{x} {y}l{-14 * s:.0f} {40 * s:.0f}h{12 * s:.0f}l{-10 * s:.0f} {38 * s:.0f}l{30 * s:.0f} {-50 * s:.0f}'
+            f'h{-13 * s:.0f}l{11 * s:.0f} {-28 * s:.0f}z" fill="{STORM}" opacity="0">'
+            f'<animate attributeName="opacity" values="0;0;1;.2;1;0;0" keyTimes="0;.7;.72;.74;.76;.8;1" dur="5s" '
+            f'begin="{delay}s" repeatCount="indefinite"/></path>')
+
+
+def thor_software():
+    """Thor owns software engineering: storm clouds, lightning and a forge of languages."""
+    w = 900
+    defs = ('<linearGradient id="storm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2437"/>'
+            '<stop offset="1" stop-color="#090c16"/></linearGradient>'
+            '<filter id="blur"><feGaussianBlur stdDeviation="9"/></filter>')
+    rows, y = chip_groups(PROFILE['software'], [STORM, SILVER, STORM, SILVER, '#ffd66b'], 30, 92, w, label_w=190)
+    h = y + 16
+    body = [shell(w, h, 'url(#storm)', '#3b6fd6')]
+    clouds = ''.join(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="26" fill="#2b3550"/>'
+                     for cx, cy, rx in ((560, 18, 140), (700, 8, 120), (820, 22, 110), (430, 6, 90)))
+    body.append(f'<g filter="url(#blur)" opacity=".9">{clouds}</g>')
+    body.append(bolt(700, 14, 1.0, 0) + bolt(820, 20, .7, 1.7) + bolt(590, 16, .6, 3.1))
+    # screen flash on strike
+    body.append(f'<rect x="1" y="1" width="{w - 8}" height="{h - 8}" rx="14" fill="{STORM}" opacity="0">'
+                f'<animate attributeName="opacity" values="0;0;.12;0;0" keyTimes="0;.7;.72;.78;1" dur="5s" repeatCount="indefinite"/></rect>')
+    # a cape-red stripe down the left edge
+    body.append(f'<rect x="1" y="30" width="5" height="{h - 68}" fill="{CAP_RED}"/>')
+    body.append(t(30, 44, 'THUNDER FORGE  ·  SOFTWARE ENGINEERING', 13, 'mono b', extra=f'fill="{STORM}" letter-spacing="3"'))
+    body.append(t(30, 66, 'Languages, systems and craft, forged across Java, C, Python and hardware.', 13, 'muted'))
+    body.append(rows)
+    svg('thor-software', w, h, ''.join(body),
+        'Software engineering skills: ' + '; '.join(f'{g}: {", ".join(v)}' for g, v in PROFILE['software'].items()), defs)
+
+
+def star(cx, cy, r, fill):
+    pts = ' '.join(f'{cx + (r if k % 2 == 0 else r * .4) * math.cos(-math.pi / 2 + k * math.pi / 5):.1f},'
+                   f'{cy + (r if k % 2 == 0 else r * .4) * math.sin(-math.pi / 2 + k * math.pi / 5):.1f}' for k in range(10))
+    return f'<polygon points="{pts}" fill="{fill}"/>'
+
+
+def shield(cx, cy, r, spin=True):
+    rings = ''.join(f'<circle cx="{cx}" cy="{cy}" r="{r * f:.1f}" fill="{c}"/>'
+                    for f, c in ((1, CAP_RED), (.8, WHITE), (.6, CAP_RED), (.4, '#1f4fb4')))
+    anim = (f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" '
+            f'dur="10s" repeatCount="indefinite"/>' if spin else '')
+    return f'<g>{rings}<g>{star(cx, cy, r * .36, WHITE)}{anim}</g></g>'
+
+
+CAP_DEFS = (f'<linearGradient id="capbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f2f66"/>'
+            f'<stop offset="1" stop-color="#071735"/></linearGradient>'
+            f'<pattern id="stars" width="34" height="34" patternUnits="userSpaceOnUse">'
+            f'{star(8, 8, 2.6, WHITE)}</pattern>')
+
+
+def mission_board():
+    """Captain America leads the projects: a mission board header."""
+    w, h = 900, 170
+    projects = PROFILE['projects']
+    kinds = {}
+    for p in projects:
+        kinds[p['kind']] = kinds.get(p['kind'], 0) + 1
+    body = [shell(w, h, 'url(#capbg)', CAP_RED, WHITE),
+            f'<rect x="1" y="1" width="{w - 8}" height="{h - 8}" rx="14" fill="url(#stars)" opacity=".12"/>']
+    for k in range(5):  # stripes
+        body.append(f'<rect x="{w - 210 + k * 26}" y="1" width="13" height="{h - 8}" fill="{CAP_RED if k % 2 == 0 else WHITE}" opacity=".85"/>')
+    body.append(shield(92, h / 2 - 4, 58))
+    body.append(t(180, 52, 'MISSION FILES  ·  PROJECTS', 13, 'mono b', extra=f'fill="{WHITE}" letter-spacing="3"'))
+    body.append(t(180, 92, f'{len(projects)} missions shipped', 32, 'b'))
+    lives = sum(1 for p in projects if p.get('live'))
+    body.append(t(180, 118, f'{lives} live demos  ·  web, systems, security, data and hardware', 13, 'muted'))
+    x = 180
+    for kind, n in kinds.items():
+        label, c = KIND[kind]
+        g, cw = chip(x, 132, f'{label} {n}', c, 11)
+        body.append(g)
+        x += cw + 8
+    svg('mission-board', w, h, ''.join(body), f'{len(projects)} projects across web, software, security, data and hardware.', CAP_DEFS)
+
+
 def project_cards():
     for i, p in enumerate(PROFILE['projects']):
-        w, h = 440, 170
-        accent = RED if i % 2 == 0 else BLUE
-        acc_l = RED if i % 2 == 0 else BLUE_L
-        body = [frame(w, h, accent)]
-        body.append(web(w - 8, 0, 70, spokes=4, rings=3, a0=math.pi / 2, a1=math.pi, opacity=.3, delay=.2))
-        body.append(t(22, 38, f'#{i + 1:02d}', 12, 'mono b', extra=f'fill="{acc_l}"'))
-        body.append(t(22, 64, p['name'], 19, 'b'))
+        w, h = 440, 176
+        label, kc = KIND[p['kind']]
+        body = [shell(w, h, 'url(#capbg)', CAP_RED if i % 2 == 0 else '#1f4fb4', WHITE),
+                f'<rect x="1" y="1" width="{w - 8}" height="{h - 8}" rx="14" fill="url(#stars)" opacity=".08"/>']
+        # red-white stripe on the left edge, like a field file tab
+        for k in range(3):
+            body.append(f'<rect x="{1 + k * 5}" y="24" width="5" height="{h - 56}" fill="{CAP_RED if k % 2 == 0 else WHITE}"/>')
+        body.append(shield(w - 44, 38, 20, spin=False))
+        body.append(t(30, 36, f'MISSION {i + 1:02d}', 11, 'mono b', extra=f'fill="{WHITE}" letter-spacing="2"'))
+        body.append(t(30 + 104, 36, f'·  {label}', 11, 'mono b', extra=f'fill="{kc}"'))
+        body.append(t(30, 64, p['name'], 19, 'b'))
         for j, line in enumerate(wrap(p['desc'], 50)[:2]):
-            body.append(t(22, 90 + j * 19, line, 13, 'muted'))
-        x = 22
-        for s in p['stack']:
-            c, cw = chip(x, 124, s, acc_l, 11)
+            body.append(t(30, 90 + j * 19, line, 13, 'muted', extra=f'fill="#b9c6e4"'))
+        x = 30
+        for s_ in p['stack']:
+            c, cw = chip(x, 128, s_, kc, 11)
             body.append(c)
-            x += cw + 8
+            x += cw + 7
         tag = 'LIVE ↗' if p.get('live') else 'CODE ↗'
-        body.append(t(w - 26, h - 22, tag, 11, 'mono b', 'end', extra=f'fill="{acc_l}"'))
-        svg(f'project-{i + 1:02d}', w, h, ''.join(body), f'{p["name"]}: {p["desc"]}')
+        body.append(t(w - 26, h - 20, tag, 11, 'mono b', 'end', extra=f'fill="{WHITE}"'))
+        svg(f'project-{i + 1:02d}', w, h, ''.join(body), f'{p["name"]}: {p["desc"]}', CAP_DEFS)
 
 
 def timeline():
@@ -527,7 +686,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     for old in OUT.glob('*.svg'):
         old.unlink()
-    for fn in (hero, about, sense, stack, web_calendar, project_cards, timeline, certs, contact_cards, footer, doom_protocol):
+    for fn in (hero, about, sense, stack, ironman_web, thor_software, mission_board, web_calendar, project_cards, timeline, certs, contact_cards, footer, doom_protocol):
         fn()
     print('rendered', len(list(OUT.glob('*.svg'))), 'cards')
 

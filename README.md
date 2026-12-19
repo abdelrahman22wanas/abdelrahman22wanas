@@ -10,22 +10,33 @@
 <img src="./cards/about.svg" width="100%" alt="About me" />
 <img src="./cards/spider-sense.svg" width="100%" alt="Spider-sense skill radar: offense and defense" />
 <img src="./cards/doom-protocol.svg" width="100%" alt="Doom protocol: think like the villain, defend like the hero" />
-<img src="./cards/stack.svg" width="100%" alt="Tech stack" />
+<img src="./cards/stack.svg" width="100%" alt="Security toolkit" />
+<img src="./cards/ironman-web.svg" width="100%" alt="Web skills: React, Next.js, TypeScript, Vite, Tailwind CSS, React Router, Three.js / R3F, Leaflet, D3, Node.js, NestJS, Express, FastAPI, Django + DRF, Spring Boot, Vercel Functions, REST APIs, PostgreSQL, Prisma, MySQL, SQLite, H2, Vercel KV, Flyway, Vercel, Docker, Docker Compose, Fly.io, Swagger / OpenAPI" />
+<img src="./cards/thor-software.svg" width="100%" alt="Software engineering skills: Java 21, Python, C, TypeScript, JavaScript, SQL, Verilog HDL, PHP, JavaFX, JDBC, Sockets, PyQt6, fork / exec, Flex & Bison, Makefiles, Linux, Data structures, Graph algorithms, A* / Dijkstra, pandas, NumPy, scikit-learn, Matplotlib, OOP & design patterns, Maven multi-module, pnpm monorepo, JUnit, pytest, Vitest, Git, GitHub Actions, FSM design, Testbenches, Quartus" />
 <img src="./cards/web-calendar.svg" width="100%" alt="My GitHub contributions for the last year, woven into a web" />
 
-### 🕸️ Selected work
+<img src="./cards/mission-board.svg" width="100%" alt="Mission files: my projects" />
 
-<a href="https://github.com/abdelrahman22wanas/Secure-Authentication-System"><img src="./cards/project-01.svg" width="49%" alt="Secure Authentication System: Hashing, salting and session management built against common credential attacks." /></a>
-<a href="https://github.com/abdelrahman22wanas/Smart-City-Transportation-Network-Optimization"><img src="./cards/project-02.svg" width="49%" alt="Smart City Transportation: Cairo modeled as a weighted graph: routing via classic algorithms and ML optimization." /></a>
-<a href="https://github.com/abdelrahman22wanas/Simple-Encryption-Tool"><img src="./cards/project-03.svg" width="49%" alt="Simple Encryption Tool: CLI applying Caesar, XOR and substitution ciphers to demonstrate classical cryptography." /></a>
-<a href="https://github.com/abdelrahman22wanas/Smart-Booking-System"><img src="./cards/project-04.svg" width="49%" alt="CareFlow Web App: Healthcare booking with separate user/admin flows and privilege-enforced dashboards." /></a>
-<a href="https://github.com/abdelrahman22wanas/Hospital-Patient-Management-System"><img src="./cards/project-05.svg" width="49%" alt="Hospital Patient Management: Records, appointments and staff access with defense-in-depth data protection." /></a>
-<a href="https://github.com/abdelrahman22wanas/ChatApp"><img src="./cards/project-06.svg" width="49%" alt="Chat Application: Real-time multi-user client-server chat built on socket programming." /></a>
-<a href="https://github.com/abdelrahman22wanas/Customer-Churn-Prediction-Customer-Lifetime-Value-Prediction-Machine-Learning-Project-"><img src="./cards/project-07.svg" width="49%" alt="Customer Churn & LTV: ML pipeline predicting churn and lifetime value with classification and regression." /></a>
+<a href="https://github.com/abdelrahman22wanas/wafra-for-medication-avilability"><img src="./cards/project-01.svg" width="49%" alt="Wafra · وفرة: Medicine availability for El Alamein: patients find stock, pharmacists update it in two taps." /></a>
+<a href="https://github.com/abdelrahman22wanas/Smart-City-Transportation-Network-Optimization"><img src="./cards/project-02.svg" width="49%" alt="Smart City Transportation: Cairo as a weighted graph: 3D map, routing algorithms and ML optimization." /></a>
+<a href="https://github.com/abdelrahman22wanas/Library-Management-System"><img src="./cards/project-03.svg" width="49%" alt="Library Management System: Multi-module Maven system: REST backend on PostgreSQL, desktop and web clients." /></a>
+<a href="https://github.com/abdelrahman22wanas/Secure-Authentication-System"><img src="./cards/project-04.svg" width="49%" alt="Secure Authentication System: Salted PBKDF2 hashing at 65,536 iterations, strength checks, optional encryption." /></a>
+<a href="https://github.com/abdelrahman22wanas/ChatApp"><img src="./cards/project-05.svg" width="49%" alt="FluxRoom Chat: Real-time chat on serverless APIs with Clerk auth and a KV-backed message store." /></a>
+<a href="https://github.com/abdelrahman22wanas/DrawRush"><img src="./cards/project-06.svg" width="49%" alt="DrawRush: Multiplayer drawing game: rooms, live sync, turn-based rounds, hints and scoring." /></a>
+<a href="https://github.com/abdelrahman22wanas/E-Learning-Platform"><img src="./cards/project-07.svg" width="49%" alt="E-Learning Platform: Courses, lessons and progress tracking with JWT auth and student/instructor roles." /></a>
 <a href="https://github.com/abdelrahman22wanas/Advising-System"><img src="./cards/project-08.svg" width="49%" alt="Academic Advising System: Schedule planner enforcing prerequisites, credit hours and degree requirements." /></a>
-<a href="https://github.com/abdelrahman22wanas/E-Learning-Platform"><img src="./cards/project-09.svg" width="49%" alt="E-Learning Platform: LMS for instructors and students with role-based access control." /></a>
+<a href="https://github.com/abdelrahman22wanas/Smart-Booking-System"><img src="./cards/project-09.svg" width="49%" alt="CareFlow Booking: Healthcare booking with separate user/admin flows and privilege-enforced dashboards." /></a>
+<a href="https://github.com/abdelrahman22wanas/Customer-Churn-Prediction-Customer-Lifetime-Value-Prediction-Machine-Learning-Project-"><img src="./cards/project-10.svg" width="49%" alt="Customer Churn & LTV: ML pipeline predicting churn and lifetime value, from EDA to deployed model." /></a>
+<a href="https://github.com/abdelrahman22wanas/Mini-Shell"><img src="./cards/project-11.svg" width="49%" alt="MiniShell: Unix-like shell with a real grammar: parsing, pipes, redirection and built-ins." /></a>
+<a href="https://github.com/abdelrahman22wanas/AI-Driven-Grid-Based-Game"><img src="./cards/project-12.svg" width="49%" alt="AI Pathfinding Adventure: Grid game where AI agents race through hazards using several search algorithms." /></a>
+<a href="https://github.com/abdelrahman22wanas/Simple-Encryption-Tool"><img src="./cards/project-13.svg" width="49%" alt="Simple Encryption Tool: Caesar, XOR and password-based AES/GCM encryption in a clean desktop UI." /></a>
+<a href="https://github.com/abdelrahman22wanas/Splunk_Intern"><img src="./cards/project-14.svg" width="49%" alt="Splunk Security Analytics: E-commerce and threat-detection datasets, dashboards and hunting challenges." /></a>
+<a href="https://github.com/abdelrahman22wanas/Mall-Smart-Parking-System--ASPS---Project"><img src="./cards/project-15.svg" width="49%" alt="Mall Smart Parking: Parking sensor system in hardware: entry/exit FSMs, debounce and cost logic." /></a>
+<a href="https://github.com/abdelrahman22wanas/Hospital-Patient-Management-System"><img src="./cards/project-16.svg" width="49%" alt="Hospital Patient Management: Patient records and appointment scheduling built on hand-rolled data structures." /></a>
+<a href="https://github.com/abdelrahman22wanas/Phone-Book"><img src="./cards/project-17.svg" width="49%" alt="Phone Book: Contact manager with dark/light themes, animations and full input validation." /></a>
+<a href="https://github.com/abdelrahman22wanas/Basic-forks-and-C-Style-Development"><img src="./cards/project-18.svg" width="49%" alt="Process Management in C: fork(), job control, linking and loading, explained through small C programs." /></a>
 
-<sub>Live demos: <a href="https://smart-city-transportation-network-o.vercel.app/">Smart City Transportation</a> · <a href="https://smart-booking-system-nine.vercel.app/">CareFlow Web App</a> · <a href="https://advising-system.vercel.app/">Academic Advising System</a></sub>
+<sub>Live demos: <a href="https://smart-city-transportation-network-o.vercel.app/">Smart City Transportation</a> · <a href="https://advising-system.vercel.app/">Academic Advising System</a> · <a href="https://smart-booking-system-nine.vercel.app/">CareFlow Booking</a></sub>
 
 <img src="./cards/timeline.svg" width="100%" alt="Experience timeline" />
 <img src="./cards/certs.svg" width="100%" alt="Certifications" />
