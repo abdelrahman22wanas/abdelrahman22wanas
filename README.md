@@ -9,6 +9,7 @@
 
 <img src="./cards/about.svg" width="100%" alt="About me" />
 <img src="./cards/spider-sense.svg" width="100%" alt="Spider-sense skill radar: offense and defense" />
+<img src="./cards/doom-protocol.svg" width="100%" alt="Doom protocol: think like the villain, defend like the hero" />
 <img src="./cards/stack.svg" width="100%" alt="Tech stack" />
 <img src="./cards/web-calendar.svg" width="100%" alt="My GitHub contributions for the last year, woven into a web" />
 

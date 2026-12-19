@@ -6,7 +6,8 @@ data/profile.json (who I am) and data/contributions.json (my GitHub
 activity, refreshed by scripts/fetch_contributions.py). No third-party card
 services: nothing can rate-limit, go down or drift from the palette.
 
-Palette: Spidey red + Spidey blue on a night-city navy.
+Palette: Spidey red + Spidey blue on a night-city navy, with a touch of
+Doctor Doom: riveted steel and mystic Latverian green.
 """
 import datetime as dt
 import json
@@ -28,6 +29,10 @@ BLUE = '#2156d9'
 BLUE_L = '#5aa2ff'
 INK = '#eef1fb'
 MUTED = '#8a94bd'
+DOOM = '#2fd26b'      # mystic green
+DOOM_D = '#0e5a2c'
+STEEL = '#9aa3b5'
+STEEL_D = '#2b313d'
 
 SANS = "'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace"
@@ -71,6 +76,8 @@ DEFS = f"""
 <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="{RED}"/><stop offset="1" stop-color="{BLUE_L}"/></linearGradient>
 <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1233"/><stop offset="1" stop-color="{BG}"/></linearGradient>
 <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="{BLUE}" opacity=".22"/></pattern>
+<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5262"/><stop offset="1" stop-color="#171b24"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="{DOOM}" stop-opacity=".55"/><stop offset="1" stop-color="{DOOM}" stop-opacity="0"/></radialGradient>
 <pattern id="rdots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="{RED}" opacity=".25"/></pattern>
 """
 
@@ -83,7 +90,30 @@ def frame(w, h, accent=RED):
     """Card background: night panel, halftone, comic-style offset border."""
     return (f'<rect x="6" y="6" width="{w-8}" height="{h-8}" rx="14" fill="{accent}" opacity=".9"/>'
             f'<rect x="1" y="1" width="{w-8}" height="{h-8}" rx="14" fill="url(#night)" stroke="{INK}" stroke-opacity=".12"/>'
-            f'<rect x="1" y="1" width="{w-8}" height="{h-8}" rx="14" fill="url(#dots)"/>')
+            f'<rect x="1" y="1" width="{w-8}" height="{h-8}" rx="14" fill="url(#dots)"/>' + rivets(w, h))
+
+
+def rivets(w, h):
+    """Doom-armor rivets in the four corners."""
+    pts = [(14, 14), (w - 21, 14), (14, h - 21), (w - 21, h - 21)]
+    return ''.join(f'<circle cx="{x}" cy="{y}" r="2.6" fill="{STEEL}" fill-opacity=".55" stroke="#000" stroke-opacity=".4"/>'
+                   for x, y in pts)
+
+
+def sigil(cx, cy, r, dur=24):
+    """Rotating mystic-green arcane circle: rings, runic ticks and a hexagram."""
+    ticks = ''.join(
+        f'<line x1="{r * .86 * math.cos(a):.1f}" y1="{r * .86 * math.sin(a):.1f}" '
+        f'x2="{r * math.cos(a):.1f}" y2="{r * math.sin(a):.1f}"/>'
+        for a in (2 * math.pi * i / 24 for i in range(24)))
+    tri = lambda off: ' '.join(f'{r * .72 * math.cos(off + 2 * math.pi * k / 3):.1f},'
+                               f'{r * .72 * math.sin(off + 2 * math.pi * k / 3):.1f}' for k in range(3))
+    return (f'<g transform="translate({cx} {cy})"><circle r="{r * 1.25:.0f}" fill="url(#glow)" class="pulse"/>'
+            f'<g fill="none" stroke="{DOOM}" stroke-opacity=".75" stroke-width="1.3">'
+            f'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="{dur}s" repeatCount="indefinite"/>'
+            f'<circle r="{r}"/><circle r="{r * .86:.1f}" stroke-dasharray="3 5"/>{ticks}'
+            f'<polygon points="{tri(-math.pi / 2)}"/><rect x="{-r * .5:.1f}" y="{-r * .5:.1f}" width="{r:.1f}" height="{r:.1f}" transform="rotate(45)"/>'
+            f'<circle r="{r * .36:.1f}"/></g></g>')
 
 
 def web(cx, cy, r, spokes=12, rings=6, a0=0.0, a1=2 * math.pi, color=INK, opacity=.35, delay=0.0, width=1.1):
@@ -147,7 +177,8 @@ def hero():
     # hanging spider on a thread
     body.append(f'<g class="bob"><line x1="815" y1="0" x2="815" y2="150" stroke="{INK}" stroke-opacity=".5"/>'
                 f'{spider(815, 165, 1.4, RED)}</g>')
-    # emblem block
+    # emblem block, floating on a Doom sigil
+    body.append(sigil(72, 72, 54))
     body.append(f'<g class="fade" style="animation-delay:.1s"><rect x="40" y="40" width="64" height="64" rx="12" '
                 f'fill="url(#suit)"/>{t(72, 82, p["handle"], 26, "b mono", "middle")}</g>')
     first, last = p['name'].split(' ', 1)
@@ -395,7 +426,7 @@ def certs():
     w = 900
     rows, x, y = [], 30, 70
     for i, c in enumerate(PROFILE['certs']):
-        color = RED if i % 2 == 0 else BLUE_L
+        color = (RED, BLUE_L, DOOM)[i % 3]
         g, cw = chip(x, y, c, color, 12)
         if x + cw > w - 30:
             x, y = 30, y + 38
@@ -441,20 +472,62 @@ def footer():
         x += bw + 2
         i += 1
     body.append(f'<g fill="#050816">{"".join(bld)}</g>')
+    # Latverian castle on the horizon, lit in mystic green
+    castle = [(770, 70, 26), (800, 105, 34), (838, 80, 28), (870, 58, 30)]
+    parts = []
+    for cx, ch, cw in castle:
+        top = h - ch
+        merlons = ''.join(f'<rect x="{cx + k * 8}" y="{top - 7}" width="5" height="7"/>' for k in range(cw // 8))
+        parts.append(f'<rect x="{cx}" y="{top}" width="{cw}" height="{ch}"/>{merlons}')
+        parts.append(f'<rect class="pulse" x="{cx + cw / 2 - 3:.0f}" y="{top + 14}" width="6" height="10" rx="3" fill="{DOOM}"/>')
+    body.append(f'<circle cx="835" cy="{h - 60}" r="70" fill="url(#glow)" opacity=".6"/>'
+                f'<g fill="url(#steel)" stroke="#000" stroke-opacity=".5">{"".join(parts)}</g>')
     # web-line swing across the skyline
     body.append(f'<path class="draw" style="--len:1100" d="M0 80Q300 150 560 40T900 30" fill="none" stroke="{INK}" stroke-opacity=".55" stroke-width="1.5"/>')
     body.append(spider(560, 52, .9, RED))
     body.append(t(30, 40, f'// {PROFILE["username"]} · {PROFILE["location"]}', 12, 'mono muted'))
     stamp = dt.date.today().strftime('%d %b %Y')
     body.append(t(30, 60, f'cards re-spun daily · last {stamp}', 11, 'mono muted'))
-    svg('footer', w, h, ''.join(body), 'Night-city skyline with a web line. Cards refresh daily.')
+    svg('footer', w, h, ''.join(body), 'Night-city skyline with a web line and a green-lit castle. Cards refresh daily.')
+
+
+def doom_protocol():
+    """Hero vs villain: the red-team / blue-team split, Spidey on one side, Doom on the other."""
+    w, h = 900, 300
+    d = PROFILE['doom']
+    body = [frame(w, h, DOOM_D)]
+    mid = w / 2 - 4
+    # villain half: riveted steel plates
+    plates = f'<line x1="{mid}" y1="64" x2="{w - 7}" y2="64"/>'
+    plates += ''.join(f'<circle cx="{x}" cy="{y}" r="2.2" fill="{STEEL}" stroke="none"/>'
+                      for y in (72, h - 56) for x in range(int(mid) + 40, w - 20, 48))
+    body.append(f'<clipPath id="vh"><rect x="{mid}" y="1" width="{w - 7 - mid}" height="{h - 8}" rx="14"/></clipPath>'
+                f'<g clip-path="url(#vh)"><rect x="{mid}" y="1" width="{w}" height="{h}" fill="url(#steel)" opacity=".55"/>'
+                f'<g stroke="#000" stroke-opacity=".45">{plates}</g></g>')
+    body.append(sigil(w - 92, 168, 56, 30))
+    body.append(web(1, h - 7, 220, spokes=6, rings=6, a0=-math.pi / 2, a1=0, color=BLUE_L, opacity=.25))
+    # the split: a web strand meets a crackle of green energy
+    body.append(f'<path class="draw" style="--len:320" d="M{mid} 20L{mid - 10} 90L{mid + 8} 150L{mid - 6} 210L{mid + 4} {h - 50}" '
+                f'fill="none" stroke="{DOOM}" stroke-width="2.5"/>')
+    body.append(t(30, 46, 'HERO DUTY', 13, 'mono b', extra=f'fill="{BLUE_L}" letter-spacing="3"'))
+    body.append(t(mid + 26, 46, 'VILLAIN MINDSET', 13, 'mono b', extra=f'fill="{DOOM}" letter-spacing="3"'))
+    for side, x0, items, c in (('hero', 30, d['hero'], BLUE_L), ('villain', mid + 26, d['villain'], DOOM)):
+        for i, it in enumerate(items):
+            y = 90 + i * 52
+            body.append(f'<g class="fade" style="animation-delay:{.4 + i * .3 + (.15 if side == "villain" else 0):.2f}s">'
+                        f'{t(x0, y, it["name"], 20, "b")}{t(x0, y + 20, it["desc"], 13, "muted")}</g>')
+    body.append(f'<rect x="1" y="{h - 46}" width="{w - 8}" height="30" fill="#000" opacity=".35"/>')
+    body.append(t(w / 2, h - 26, d['motto'], 14, 'mono b', 'middle', extra=f'fill="{INK}"'))
+    svg('doom-protocol', w, h, ''.join(body),
+        'Doom protocol: hero duty (' + ', '.join(i['name'] for i in d['hero']) + ') versus villain mindset ('
+        + ', '.join(i['name'] for i in d['villain']) + '). ' + d['motto'])
 
 
 def main():
     OUT.mkdir(exist_ok=True)
     for old in OUT.glob('*.svg'):
         old.unlink()
-    for fn in (hero, about, sense, stack, web_calendar, project_cards, timeline, certs, contact_cards, footer):
+    for fn in (hero, about, sense, stack, web_calendar, project_cards, timeline, certs, contact_cards, footer, doom_protocol):
         fn()
     print('rendered', len(list(OUT.glob('*.svg'))), 'cards')
 
