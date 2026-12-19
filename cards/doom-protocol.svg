@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-label="Doom protocol: hero duty (Detect, Respond, Harden) versus villain mindset (Recon, Exploit, Persist). Think like the villain. Defend like the hero."><title>Doom protocol: hero duty (Detect, Respond, Harden) versus villain mindset (Recon, Exploit, Persist). Think like the villain. Defend like the hero.</title><defs><style>
-text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif;fill:#eef1fb}
+text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif}
+text:where(:not([fill])){fill:#eef1fb}
 .mono{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace}
 .muted{fill:#8a94bd}
 .red{fill:#e3262f}

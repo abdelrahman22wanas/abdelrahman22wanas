@@ -6,8 +6,9 @@
   "tagline": "With great access comes great responsibility.",
   "roles": [
     "Cybersecurity Engineer",
-    "Penetration Tester",
-    "Security Researcher"
+    "Full-Stack Web Developer",
+    "Software Engineer",
+    "Penetration Tester"
   ],
   "status": "Open to opportunities",
   "about": [
@@ -60,126 +61,230 @@
     }
   ],
   "stack": {
-    "Security": [
+    "Offense": [
       "Kali Linux",
       "Metasploit",
       "Burp Suite",
-      "Wireshark",
       "Nmap",
-      "Splunk",
-      "OWASP"
+      "Wireshark",
+      "OWASP Top 10"
     ],
-    "Languages": [
-      "Python",
-      "Java",
-      "JavaScript",
-      "TypeScript",
-      "C/C++",
-      "PHP",
-      "SQL",
-      "Verilog"
+    "Defense": [
+      "Splunk ES",
+      "SPL",
+      "SIEM dashboards",
+      "Correlation rules",
+      "Incident response"
     ],
-    "Web": [
-      "React",
-      "Node.js",
-      "FastAPI",
-      "Spring Boot",
-      "Tailwind"
-    ],
-    "Infra": [
-      "Linux",
-      "Docker",
-      "Git",
-      "MySQL",
-      "MongoDB",
-      "scikit-learn"
+    "Crypto": [
+      "PBKDF2",
+      "AES-GCM",
+      "Salted hashing",
+      "Bouncy Castle",
+      "JWT",
+      "Clerk auth"
     ]
   },
   "projects": [
     {
-      "name": "Secure Authentication System",
+      "name": "Wafra · وفرة",
+      "kind": "web",
       "stack": [
-        "Java",
-        "Crypto"
+        "Next.js",
+        "NestJS",
+        "PostgreSQL"
       ],
-      "desc": "Hashing, salting and session management built against common credential attacks.",
-      "repo": "Secure-Authentication-System"
+      "desc": "Medicine availability for El Alamein: patients find stock, pharmacists update it in two taps.",
+      "repo": "wafra-for-medication-avilability"
     },
     {
       "name": "Smart City Transportation",
+      "kind": "web",
       "stack": [
         "React",
-        "FastAPI",
-        "ML"
+        "Three.js",
+        "FastAPI"
       ],
-      "desc": "Cairo modeled as a weighted graph: routing via classic algorithms and ML optimization.",
+      "desc": "Cairo as a weighted graph: 3D map, routing algorithms and ML optimization.",
       "repo": "Smart-City-Transportation-Network-Optimization",
       "live": "https://smart-city-transportation-network-o.vercel.app/"
     },
     {
-      "name": "Simple Encryption Tool",
+      "name": "Library Management System",
+      "kind": "software",
       "stack": [
-        "Java",
-        "Crypto"
+        "Spring Boot",
+        "JavaFX",
+        "React"
       ],
-      "desc": "CLI applying Caesar, XOR and substitution ciphers to demonstrate classical cryptography.",
-      "repo": "Simple-Encryption-Tool"
+      "desc": "Multi-module Maven system: REST backend on PostgreSQL, desktop and web clients.",
+      "repo": "Library-Management-System"
     },
     {
-      "name": "CareFlow Web App",
-      "stack": [
-        "HTML",
-        "CSS",
-        "JS"
-      ],
-      "desc": "Healthcare booking with separate user/admin flows and privilege-enforced dashboards.",
-      "repo": "Smart-Booking-System",
-      "live": "https://smart-booking-system-nine.vercel.app/"
-    },
-    {
-      "name": "Hospital Patient Management",
+      "name": "Secure Authentication System",
+      "kind": "security",
       "stack": [
         "Java",
-        "RDBMS"
+        "JavaFX",
+        "PBKDF2"
       ],
-      "desc": "Records, appointments and staff access with defense-in-depth data protection.",
-      "repo": "Hospital-Patient-Management-System"
+      "desc": "Salted PBKDF2 hashing at 65,536 iterations, strength checks, optional encryption.",
+      "repo": "Secure-Authentication-System"
     },
     {
-      "name": "Chat Application",
+      "name": "FluxRoom Chat",
+      "kind": "web",
       "stack": [
-        "Java",
-        "Sockets"
+        "React",
+        "Vercel KV",
+        "Clerk"
       ],
-      "desc": "Real-time multi-user client-server chat built on socket programming.",
+      "desc": "Real-time chat on serverless APIs with Clerk auth and a KV-backed message store.",
       "repo": "ChatApp"
     },
     {
-      "name": "Customer Churn & LTV",
+      "name": "DrawRush",
+      "kind": "web",
       "stack": [
-        "Python",
-        "ML"
+        "React",
+        "Vite",
+        "Canvas"
       ],
-      "desc": "ML pipeline predicting churn and lifetime value with classification and regression.",
-      "repo": "Customer-Churn-Prediction-Customer-Lifetime-Value-Prediction-Machine-Learning-Project-"
+      "desc": "Multiplayer drawing game: rooms, live sync, turn-based rounds, hints and scoring.",
+      "repo": "DrawRush"
+    },
+    {
+      "name": "E-Learning Platform",
+      "kind": "web",
+      "stack": [
+        "Django",
+        "DRF",
+        "React"
+      ],
+      "desc": "Courses, lessons and progress tracking with JWT auth and student/instructor roles.",
+      "repo": "E-Learning-Platform"
     },
     {
       "name": "Academic Advising System",
+      "kind": "web",
       "stack": [
-        "Java"
+        "Spring Boot",
+        "React",
+        "Docker"
       ],
       "desc": "Schedule planner enforcing prerequisites, credit hours and degree requirements.",
       "repo": "Advising-System",
       "live": "https://advising-system.vercel.app/"
     },
     {
-      "name": "E-Learning Platform",
+      "name": "CareFlow Booking",
+      "kind": "web",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JS",
+        "SQLite"
+      ],
+      "desc": "Healthcare booking with separate user/admin flows and privilege-enforced dashboards.",
+      "repo": "Smart-Booking-System",
+      "live": "https://smart-booking-system-nine.vercel.app/"
+    },
+    {
+      "name": "Customer Churn & LTV",
+      "kind": "data",
+      "stack": [
+        "Python",
+        "scikit-learn",
+        "Docker"
+      ],
+      "desc": "ML pipeline predicting churn and lifetime value, from EDA to deployed model.",
+      "repo": "Customer-Churn-Prediction-Customer-Lifetime-Value-Prediction-Machine-Learning-Project-"
+    },
+    {
+      "name": "MiniShell",
+      "kind": "software",
+      "stack": [
+        "C",
+        "Flex",
+        "Bison"
+      ],
+      "desc": "Unix-like shell with a real grammar: parsing, pipes, redirection and built-ins.",
+      "repo": "Mini-Shell"
+    },
+    {
+      "name": "AI Pathfinding Adventure",
+      "kind": "software",
+      "stack": [
+        "Python",
+        "PyQt6",
+        "A*"
+      ],
+      "desc": "Grid game where AI agents race through hazards using several search algorithms.",
+      "repo": "AI-Driven-Grid-Based-Game"
+    },
+    {
+      "name": "Simple Encryption Tool",
+      "kind": "security",
       "stack": [
         "Java",
-        "OOP"
+        "AES-GCM",
+        "JavaFX"
       ],
-      "desc": "LMS for instructors and students with role-based access control.",
-      "repo": "E-Learning-Platform"
+      "desc": "Caesar, XOR and password-based AES/GCM encryption in a clean desktop UI.",
+      "repo": "Simple-Encryption-Tool"
+    },
+    {
+      "name": "Splunk Security Analytics",
+      "kind": "security",
+      "stack": [
+        "Splunk",
+        "SPL",
+        "SIEM"
+      ],
+      "desc": "E-commerce and threat-detection datasets, dashboards and hunting challenges.",
+      "repo": "Splunk_Intern"
+    },
+    {
+      "name": "Mall Smart Parking",
+      "kind": "hardware",
+      "stack": [
+        "Verilog",
+        "FSM",
+        "Quartus"
+      ],
+      "desc": "Parking sensor system in hardware: entry/exit FSMs, debounce and cost logic.",
+      "repo": "Mall-Smart-Parking-System--ASPS---Project"
+    },
+    {
+      "name": "Hospital Patient Management",
+      "kind": "software",
+      "stack": [
+        "Java",
+        "Data Structures"
+      ],
+      "desc": "Patient records and appointment scheduling built on hand-rolled data structures.",
+      "repo": "Hospital-Patient-Management-System"
+    },
+    {
+      "name": "Phone Book",
+      "kind": "software",
+      "stack": [
+        "JavaFX",
+        "Maven"
+      ],
+      "desc": "Contact manager with dark/light themes, animations and full input validation.",
+      "repo": "Phone-Book"
+    },
+    {
+      "name": "Process Management in C",
+      "kind": "software",
+      "stack": [
+        "C",
+        "Linux",
+        "Make"
+      ],
+      "desc": "fork(), job control, linking and loading, explained through small C programs.",
+      "repo": "Basic-forks-and-C-Style-Development"
     }
   ],
   "timeline": [
@@ -256,5 +361,98 @@
         "desc": "Find how they'd stay, then end it"
       }
     ]
+  },
+  "web": {
+    "Frontend": [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "React Router",
+      "Three.js / R3F",
+      "Leaflet",
+      "D3"
+    ],
+    "Backend": [
+      "Node.js",
+      "NestJS",
+      "Express",
+      "FastAPI",
+      "Django + DRF",
+      "Spring Boot",
+      "Vercel Functions",
+      "REST APIs"
+    ],
+    "Data": [
+      "PostgreSQL",
+      "Prisma",
+      "MySQL",
+      "SQLite",
+      "H2",
+      "Vercel KV",
+      "Flyway"
+    ],
+    "Ship": [
+      "Vercel",
+      "Docker",
+      "Docker Compose",
+      "Fly.io",
+      "Swagger / OpenAPI"
+    ]
+  },
+  "software": {
+    "Languages": [
+      "Java 21",
+      "Python",
+      "C",
+      "TypeScript",
+      "JavaScript",
+      "SQL",
+      "Verilog HDL",
+      "PHP"
+    ],
+    "Desktop & Systems": [
+      "JavaFX",
+      "JDBC",
+      "Sockets",
+      "PyQt6",
+      "fork / exec",
+      "Flex & Bison",
+      "Makefiles",
+      "Linux"
+    ],
+    "Algorithms & Data": [
+      "Data structures",
+      "Graph algorithms",
+      "A* / Dijkstra",
+      "pandas",
+      "NumPy",
+      "scikit-learn",
+      "Matplotlib"
+    ],
+    "Engineering": [
+      "OOP & design patterns",
+      "Maven multi-module",
+      "pnpm monorepo",
+      "JUnit",
+      "pytest",
+      "Vitest",
+      "Git",
+      "GitHub Actions"
+    ],
+    "Hardware": [
+      "FSM design",
+      "Testbenches",
+      "Quartus"
+    ]
+  },
+  "avatar": {
+    "says": "HELLO!",
+    "skin": "#c68a5c",
+    "hair": "#17110d",
+    "hoodie": "#e3262f",
+    "sleeve": "#2156d9",
+    "jeans": "#1a2f6b"
   }
 }

@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="250" viewBox="0 0 900 250" role="img" aria-label="About: I sit where offense meets defense: break it to understand it, then harden it. Every system is an attack surface first, mapped before it is secured. Ethical hacking, pentesting, vulnerability assessment, applied crypto. I also build in Java, Python and full-stack web, security-first at every layer. Technical member, IEEE AIU Student Branch, Cyber Security Track."><title>About: I sit where offense meets defense: break it to understand it, then harden it. Every system is an attack surface first, mapped before it is secured. Ethical hacking, pentesting, vulnerability assessment, applied crypto. I also build in Java, Python and full-stack web, security-first at every layer. Technical member, IEEE AIU Student Branch, Cyber Security Track.</title><defs><style>
-text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif;fill:#eef1fb}
+text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif}
+text:where(:not([fill])){fill:#eef1fb}
 .mono{font-family:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace}
 .muted{fill:#8a94bd}
 .red{fill:#e3262f}
