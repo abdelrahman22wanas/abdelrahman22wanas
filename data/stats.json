@@ -1,0 +1,23 @@
+{
+ "username": "abdelrahman22wanas",
+ "source": "seeded from a scan of the public repos; refreshed from the GitHub API by the daily workflow",
+ "fetched_at": "2026-12-19T01:59:53+00:00",
+ "public_repos": 25,
+ "stars": null,
+ "followers": null,
+ "languages": {
+  "Java": 685424,
+  "JavaScript": 645065,
+  "Python": 262069,
+  "CSS": 215544,
+  "HTML": 186034,
+  "TypeScript": 39235,
+  "Verilog": 21129,
+  "Shell": 5328,
+  "C": 3887,
+  "Yacc": 1421,
+  "SQL": 1072,
+  "PowerShell": 887,
+  "Lex": 508
+ }
+}

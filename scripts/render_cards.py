@@ -819,11 +819,77 @@ def doom_protocol():
         + ', '.join(i['name'] for i in d['villain']) + '). ' + d['motto'])
 
 
+def github_stats():
+    """Avengers assemble: GitHub numbers, one hero colour per tile, plus a language bar."""
+    w, h = 900, 268
+    path = ROOT / 'data/stats.json'
+    st = json.loads(path.read_text()) if path.exists() else {}
+    days = load_days() or []
+    cur, best = streaks(days) if days else (0, 0)
+    langs = st.get('languages') or {}
+    tiles = [
+        ('PUBLIC REPOS', st.get('public_repos', '—'), CAP_RED, 'CAP'),
+        ('CONTRIBUTIONS · 1Y', f'{sum(d["count"] for d in days):,}', RED, 'SPIDEY'),
+        ('ACTIVE DAYS', sum(1 for d in days if d['count']), STORM, 'THOR'),
+        ('LONGEST STREAK', f'{best}d', GOLD, 'STARK'),
+        ('STARS' if st.get('stars') is not None else 'PROJECTS',
+         st['stars'] if st.get('stars') is not None else len(PROFILE['projects']), '#ff8a1f', 'STRANGE'),
+        ('LANGUAGES', len(langs), DOOM, 'DOOM'),
+    ]
+    body = [frame(w, h, BLUE)]
+    body.append(t(26, 42, 'AVENGERS ASSEMBLE  ·  GITHUB STATS', 13, 'mono b', extra=f'fill="{INK}" letter-spacing="3"'))
+    if st.get('followers') is not None:
+        body.append(t(w - 30, 42, f'{st["followers"]} followers', 12, 'mono muted', 'end'))
+    tw, gap, x0, y0 = 136, 8, 24, 62
+    for i, (label, value, c, hero_) in enumerate(tiles):
+        x = x0 + i * (tw + gap)
+        body.append(f'<g class="fade" style="animation-delay:{.05 + i * .07:.2f}s">'
+                    f'<rect x="{x}" y="{y0}" width="{tw}" height="94" rx="10" fill="{PANEL}" stroke="{c}" stroke-opacity=".7"/>'
+                    f'<rect x="{x}" y="{y0}" width="{tw}" height="4" rx="2" fill="{c}"/>'
+                    f'{t(x + 14, y0 + 26, hero_, 10, "mono b", extra=f"fill=\"{c}\" letter-spacing=\"2\"")}'
+                    f'{t(x + 14, y0 + 62, value, 30, "b", extra=f"fill=\"{INK}\"")}'
+                    f'{t(x + 14, y0 + 82, label, 10, "mono muted")}</g>')
+    # language bar, small languages folded into "Other"
+    total = sum(langs.values()) or 1
+    palette = {'Java': RED, 'JavaScript': GOLD, 'Python': STORM, 'CSS': '#b58cff', 'HTML': '#ff8a1f',
+               'TypeScript': BLUE_L, 'Verilog': DOOM, 'C': SILVER}
+    parts, other = [], 0
+    for lang, size in sorted(langs.items(), key=lambda kv: -kv[1]):
+        if size / total >= .015 and len(parts) < 7:
+            parts.append((lang, size))
+        else:
+            other += size
+    if other:
+        parts.append(('Other', other))
+    bx, by, bw = 24, 194, w - 56
+    body.append(t(bx, by - 12, 'TOP LANGUAGES  ·  by code size across my own repos', 11, 'mono muted'))
+    body.append(f'<clipPath id="lb"><rect x="{bx}" y="{by}" width="{bw}" height="14" rx="7"/></clipPath>'
+                f'<g clip-path="url(#lb)" style="transform-origin:{bx}px 0;animation:grow 1s .2s ease both">')
+    x = bx
+    for lang, size in parts:
+        seg = bw * size / total
+        body.append(f'<rect x="{x:.1f}" y="{by}" width="{seg + .5:.1f}" height="14" fill="{palette.get(lang, "#5b6487")}"/>')
+        x += seg
+    body.append('</g>')
+    lx, ly = bx, by + 44
+    for lang, size in parts:
+        label = f'{lang} {100 * size / total:.1f}%'
+        cw = len(label) * 7.4 + 30
+        if lx + cw > w - 30:
+            lx, ly = bx, ly + 24
+        body.append(f'<circle cx="{lx + 6}" cy="{ly - 4}" r="5" fill="{palette.get(lang, "#5b6487")}"/>'
+                    + t(lx + 16, ly, label, 12, 'mono'))
+        lx += cw
+    svg('github-stats', w, h, ''.join(body),
+        'GitHub stats: ' + ', '.join(f'{lbl.lower()} {v}' for lbl, v, *_ in tiles) + '. Top languages: '
+        + ', '.join(f'{l} {100 * s_ / total:.0f}%' for l, s_ in parts))
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     for old in OUT.glob('*.svg'):
         old.unlink()
-    for fn in (hero, about, sense, stack, ironman_web, thor_software, mission_board, web_calendar, project_cards, timeline, certs, contact_cards, footer, doom_protocol):
+    for fn in (hero, about, sense, stack, ironman_web, thor_software, mission_board, web_calendar, project_cards, timeline, certs, contact_cards, footer, doom_protocol, github_stats):
         fn()
     bust_readme_cache()
     print('rendered', len(list(OUT.glob('*.svg'))), 'cards')
