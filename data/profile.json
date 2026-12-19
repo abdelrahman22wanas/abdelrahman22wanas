@@ -446,5 +446,14 @@
       "Testbenches",
       "Quartus"
     ]
+  },
+  "avatar": {
+    "says": "HELLO!",
+    "skin": "#c68a5c",
+    "hair": "#17110d",
+    "hoodie": "#e3262f",
+    "sleeve": "#2156d9",
+    "beard": false,
+    "glasses": false
   }
 }

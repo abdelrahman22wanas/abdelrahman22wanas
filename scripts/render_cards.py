@@ -31,6 +31,7 @@ BLUE = '#2156d9'
 BLUE_L = '#5aa2ff'
 INK = '#eef1fb'
 MUTED = '#8a94bd'
+WHITE_ = '#f5f7fb'
 DOOM = '#2fd26b'      # mystic green
 DOOM_D = '#0e5a2c'
 STEEL = '#9aa3b5'
@@ -170,41 +171,126 @@ def wrap(text, width):
 
 
 # ------------------------------------------------------------------ cards --
+def avatar(cx, cy, look):
+    """A 2D comic-style me: hoodie in Spidey colours, waving hello.
+
+    cx, cy is the centre of the head. Looks come from profile.json -> avatar.
+    """
+    skin, hair, hoodie, sleeve = look['skin'], look['hair'], look['hoodie'], look['sleeve']
+    ol = 'stroke="#05060c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'
+    out = []
+    # torso: hoodie with a web print on the chest
+    out.append(f'<path d="M{cx - 58} {cy + 150}C{cx - 58} {cy + 70} {cx - 40} {cy + 46} {cx} {cy + 46}'
+               f'C{cx + 40} {cy + 46} {cx + 58} {cy + 70} {cx + 58} {cy + 150}Z" fill="{hoodie}" {ol}/>')
+    out.append(f'<g fill="none" stroke="#05060c" stroke-opacity=".45" stroke-width="1.4">'
+               + ''.join(f'<path d="M{cx} {cy + 96}L{cx + 30 * math.cos(a):.1f} {cy + 96 + 30 * math.sin(a):.1f}"/>'
+                         for a in (math.pi * k / 4 for k in range(8)))
+               + f'<circle cx="{cx}" cy="{cy + 96}" r="11"/><circle cx="{cx}" cy="{cy + 96}" r="21"/></g>')
+    out.append(spider(cx, cy + 96, .45, '#05060c'))
+    # hood behind the neck, drawstrings
+    out.append(f'<path d="M{cx - 30} {cy + 50}Q{cx} {cy + 70} {cx + 30} {cy + 50}" fill="none" {ol}/>'
+               f'<path d="M{cx - 10} {cy + 60}v22M{cx + 10} {cy + 60}v22" stroke="{WHITE_}" stroke-width="2.5"/>')
+    # left arm resting
+    out.append(f'<path d="M{cx - 50} {cy + 72}Q{cx - 74} {cy + 110} {cx - 66} {cy + 150}" fill="none" stroke="#05060c" stroke-width="22" stroke-linecap="round"/>'
+               f'<path d="M{cx - 50} {cy + 72}Q{cx - 74} {cy + 110} {cx - 66} {cy + 150}" fill="none" stroke="{sleeve}" stroke-width="16" stroke-linecap="round"/>')
+    # right arm waving, pivoting at the shoulder
+    sx, sy = cx + 48, cy + 70
+    out.append(f'<g><animateTransform attributeName="transform" type="rotate" values="0 {sx} {sy};-16 {sx} {sy};0 {sx} {sy};-16 {sx} {sy};0 {sx} {sy};0 {sx} {sy}" '
+               f'keyTimes="0;.1;.2;.3;.4;1" dur="3s" repeatCount="indefinite"/>'
+               f'<path d="M{sx} {sy}Q{sx + 34} {sy - 10} {sx + 40} {sy - 58}" fill="none" stroke="#05060c" stroke-width="22" stroke-linecap="round"/>'
+               f'<path d="M{sx} {sy}Q{sx + 34} {sy - 10} {sx + 40} {sy - 58}" fill="none" stroke="{sleeve}" stroke-width="16" stroke-linecap="round"/>'
+               f'<g transform="translate({sx + 41} {sy - 72})" fill="{skin}" {ol}>'
+               f'<rect x="-12" y="-6" width="24" height="22" rx="9"/>'
+               + ''.join(f'<rect x="{-12 + k * 6.5:.1f}" y="-20" width="6" height="18" rx="3"/>' for k in range(4))
+               + '<rect x="9" y="2" width="14" height="7" rx="3.5" transform="rotate(-35 9 5)"/></g></g>')
+    # neck + head
+    out.append(f'<rect x="{cx - 10}" y="{cy + 28}" width="20" height="22" fill="{skin}" {ol}/>')
+    out.append(f'<ellipse cx="{cx - 36}" cy="{cy + 4}" rx="7" ry="10" fill="{skin}" {ol}/>'
+               f'<ellipse cx="{cx + 36}" cy="{cy + 4}" rx="7" ry="10" fill="{skin}" {ol}/>')
+    out.append(f'<path d="M{cx - 36} {cy - 6}C{cx - 36} {cy - 44} {cx + 36} {cy - 44} {cx + 36} {cy - 6}'
+               f'C{cx + 36} {cy + 26} {cx + 20} {cy + 40} {cx} {cy + 40}C{cx - 20} {cy + 40} {cx - 36} {cy + 26} {cx - 36} {cy - 6}Z" fill="{skin}" {ol}/>')
+    if look.get('beard'):
+        out.append(f'<path d="M{cx - 34} {cy + 4}C{cx - 32} {cy + 30} {cx - 18} {cy + 42} {cx} {cy + 42}'
+                   f'C{cx + 18} {cy + 42} {cx + 32} {cy + 30} {cx + 34} {cy + 4}C{cx + 26} {cy + 24} {cx + 12} {cy + 26} {cx} {cy + 26}'
+                   f'C{cx - 12} {cy + 26} {cx - 26} {cy + 24} {cx - 34} {cy + 4}Z" fill="{hair}" {ol}/>')
+    # hair: short, swept, comic spikes
+    out.append(f'<path d="M{cx - 38} {cy - 2}C{cx - 44} {cy - 40} {cx - 20} {cy - 56} {cx + 4} {cy - 52}'
+               f'L{cx + 10} {cy - 62}L{cx + 16} {cy - 50}C{cx + 36} {cy - 48} {cx + 46} {cy - 28} {cx + 38} {cy - 2}'
+               f'C{cx + 30} {cy - 24} {cx + 10} {cy - 30} {cx - 6} {cy - 26}C{cx - 20} {cy - 24} {cx - 30} {cy - 16} {cx - 38} {cy - 2}Z" fill="{hair}" {ol}/>')
+    # eyes with a blink, brows, smile
+    for ex in (cx - 14, cx + 14):
+        out.append(f'<g transform="translate({ex} {cy + 2})"><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 .1;1 1" '
+                   f'keyTimes="0;.92;.96;1" dur="4s" repeatCount="indefinite"/><ellipse rx="7" ry="8" fill="#fff" {ol.replace("3", "2", 1)}/>'
+                   f'<circle cx="1.5" cy="1" r="3.6" fill="#1b120c"/><circle cx="3" cy="-1" r="1.2" fill="#fff"/></g></g>')
+    out.append(f'<path d="M{cx - 22} {cy - 12}q8 -5 14 -1M{cx + 8} {cy - 13}q8 -4 14 1" fill="none" stroke="{hair}" stroke-width="3.5" stroke-linecap="round"/>')
+    if look.get('glasses'):
+        out.append(f'<g fill="none" stroke="#05060c" stroke-width="2.6"><rect x="{cx - 25}" y="{cy - 7}" width="21" height="17" rx="6"/>'
+                   f'<rect x="{cx + 4}" y="{cy - 7}" width="21" height="17" rx="6"/><path d="M{cx - 4} {cy}h8"/></g>')
+    out.append(f'<path d="M{cx - 13} {cy + 20}Q{cx} {cy + 32} {cx + 13} {cy + 20}Q{cx} {cy + 26} {cx - 13} {cy + 20}Z" fill="#7a1d22" {ol.replace("3", "2", 1)}/>')
+    out.append(f'<ellipse cx="{cx - 23}" cy="{cy + 16}" rx="6" ry="3.5" fill="{RED}" opacity=".35"/>'
+               f'<ellipse cx="{cx + 23}" cy="{cy + 16}" rx="6" ry="3.5" fill="{RED}" opacity=".35"/>')
+    return ''.join(out)
+
+
+def speech_bubble(x, y, text, tail_to):
+    """Comic 'pop' bubble: jagged burst that scales in, holds, and pops again."""
+    n, R, r = 16, 62, 48
+    pts = ' '.join(f'{(R if k % 2 == 0 else r) * math.cos(math.pi * k / n) * 1.25:.1f},'
+                   f'{(R if k % 2 == 0 else r) * math.sin(math.pi * k / n) * .72:.1f}' for k in range(2 * n))
+    tx, ty = tail_to[0] - x, tail_to[1] - y
+    return (f'<g transform="translate({x} {y})"><g>'
+            f'<animateTransform attributeName="transform" type="scale" values="0;0;1.25;.92;1.05;1;1;0" '
+            f'keyTimes="0;.06;.13;.17;.2;.23;.92;1" dur="6s" repeatCount="indefinite"/>'
+            f'<path d="M-10 26L{tx:.0f} {ty:.0f}L18 22Z" fill="#fff8d6" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/>'
+            f'<polygon points="{pts}" fill="#ffe14d" stroke="#05060c" stroke-width="3" stroke-linejoin="round"/>'
+            f'<ellipse rx="54" ry="26" fill="#fff8d6"/>'
+            f'<text y="9" font-size="27" text-anchor="middle" class="b" fill="{RED}" stroke="#05060c" stroke-width="1.2" '
+            f'font-style="italic" letter-spacing="1">{esc(text)}</text></g></g>')
+
+
 def hero():
     w, h = 900, 330
     p = PROFILE
     body = [frame(w, h, RED)]
     body.append(web(w - 8, 0, 300, spokes=9, rings=7, a0=math.pi / 2, a1=math.pi, opacity=.3))
     body.append(web(0, h, 170, spokes=6, rings=5, a0=-math.pi / 2, a1=0, color=BLUE_L, opacity=.25, delay=.8))
-    # hanging spider on a thread
-    body.append(f'<g class="bob"><line x1="815" y1="0" x2="815" y2="150" stroke="{INK}" stroke-opacity=".5"/>'
-                f'{spider(815, 165, 1.4, RED)}</g>')
-    # emblem block, floating on a Doom sigil
-    body.append(sigil(72, 72, 54))
-    body.append(f'<g class="fade" style="animation-delay:.1s"><rect x="40" y="40" width="64" height="64" rx="12" '
-                f'fill="url(#suit)"/>{t(72, 82, p["handle"], 26, "b mono", "middle")}</g>')
+    # small spider dropping in from the corner
+    body.append(f'<g class="bob"><line x1="866" y1="0" x2="866" y2="70" stroke="{INK}" stroke-opacity=".5"/>'
+                f'{spider(866, 80, .8, RED)}</g>')
+    # me, standing in front of a Doom sigil, saying hello
+    hx, hy = 745, 128
+    body.append(sigil(hx, hy + 6, 70))
+    body.append(f'<clipPath id="me"><rect x="1" y="1" width="{w - 8}" height="{h - 52}"/></clipPath>'
+                f'<g clip-path="url(#me)">{avatar(hx, hy, p["avatar"])}</g>')
+    body.append(speech_bubble(hx - 108, 50, p['avatar'].get('says', 'HELLO!'), (hx - 48, hy - 6)))
+    body.append(t(40, 62, "// hi there, I'm", 15, 'mono muted'))
     first, last = p['name'].split(' ', 1)
-    body.append(f'<g class="fade" style="animation-delay:.3s"><text x="40" y="170" font-size="54" class="b" '
+    body.append(f'<g class="fade" style="animation-delay:.3s"><text x="40" y="118" font-size="46" class="b" '
                 f'letter-spacing="-1"><tspan fill="{INK}">{esc(first.upper())} </tspan>'
                 f'<tspan fill="{RED}">{esc(last.upper())}</tspan></text></g>')
-    # role rotator: each role owns a third of a 9s cycle
+    # role rotator: each role owns an equal slot of the cycle
     n = len(p['roles'])
     anim = []
     for i, role in enumerate(p['roles']):
-        anim.append(f'<text x="40" y="212" font-size="22" class="mono blue" opacity="0">&gt; {esc(role)}'
+        anim.append(f'<text x="40" y="160" font-size="22" class="mono blue" opacity="0">&gt; {esc(role)}'
                     f'<animate attributeName="opacity" dur="{n * 3}s" repeatCount="indefinite" '
-                    f'values="0;1;1;0;0" keyTimes="0;.03;.3;.333;1" begin="{i * 3}s"/></text>')
+                    f'values="0;1;1;0;0" keyTimes="0;{.1 / n:.3f};{.9 / n:.3f};{1 / n:.3f};1" begin="{i * 3}s"/></text>')
     body.append(''.join(anim))
-    body.append(t(40, 252, f'“{p["tagline"]}”', 16, 'muted', extra='font-style="italic"'))
+    body.append(t(40, 198, f'“{p["tagline"]}”', 16, 'muted', extra='font-style="italic"'))
+    x = 40
+    for label, c in ((p['location'], RED), (p['status'], DOOM), (f'{len(p["projects"])} projects shipped', BLUE_L)):
+        g, cw = chip(x, 222, label, c, 12)
+        body.append(g)
+        x += cw + 10
     # bottom ticker
-    ticker = f'◆ {p["location"]}   ◆ {p["roles"][0]}   ◆ {p["status"]}   ◆ github.com/{p["username"]}   '
+    ticker = '   '.join(f'◆ {r}' for r in [p['location']] + p['roles'] + [p['status'], f'github.com/{p["username"]}']) + '   '
     body.append(f'<rect x="1" y="{h - 52}" width="{w - 8}" height="36" fill="{RED}" opacity=".92"/>'
                 f'<clipPath id="tk"><rect x="1" y="{h - 52}" width="{w - 8}" height="36"/></clipPath>'
                 f'<g clip-path="url(#tk)"><g>'
-                f'<animateTransform attributeName="transform" type="translate" from="0 0" to="-{len(ticker) * 8.4:.0f} 0" dur="18s" repeatCount="indefinite"/>'
+                f'<animateTransform attributeName="transform" type="translate" from="0 0" to="-{len(ticker) * 8.4:.0f} 0" dur="30s" repeatCount="indefinite"/>'
                 + ''.join(t(20 + j * len(ticker) * 8.4, h - 29, ticker, 14, 'mono b') for j in range(3))
                 + '</g></g>')
-    svg('hero', w, h, ''.join(body), f'{p["name"]}: {", ".join(p["roles"])}. {p["location"]}.')
+    svg('hero', w, h, ''.join(body), f'{p["name"]}, drawn as a comic character waving hello. {", ".join(p["roles"])}. {p["location"]}.')
 
 
 def about():
