@@ -457,7 +457,7 @@ def web_calendar():
     days = load_days()
     body = [frame(w, h, RED)]
     cx, cy, R0, R1 = 225, 212, 48, 178
-    body.append(web(cx, cy, R1 + 12, spokes=12, rings=7, color=BLUE_L, opacity=.18, width=1))
+    body.append(web(cx, cy, R1 + 12, spokes=12, rings=7, color=BLUE_L, opacity=.18, width=1, delay=-.6))
     body.append(t(470, 56, 'THE WEB I SPUN THIS YEAR', 13, 'mono muted', extra='letter-spacing="3"'))
     if not days:
         body.append(t(470, 92, 'Weaving…', 26, 'b'))
@@ -480,7 +480,7 @@ def web_calendar():
         size = 2.2 + 3.6 * math.sqrt(d['count'] / top) if d['count'] else 1.6
         dots.append(f'<circle cx="{cx + r * math.cos(a):.1f}" cy="{cy + r * math.sin(a):.1f}" r="{size:.1f}" '
                     f'fill="{palette[min(lvl, 4)]}"><title>{d["date"]}: {d["count"]}</title></circle>')
-    body.append(f'<g class="fade" style="animation-delay:.6s">{"".join(dots)}</g>')
+    body.append(f'<g class="fade" style="animation-delay:.05s">{"".join(dots)}</g>')
     # month labels around the rim
     seen = set()
     for i, d in enumerate(days):
@@ -489,7 +489,7 @@ def web_calendar():
             seen.add(date.month)
             wk = (i + offset) // 7
             a = -math.pi / 2 + 2 * math.pi * wk / weeks
-            body.append(t(cx + (R1 + 24) * math.cos(a), cy + (R1 + 24) * math.sin(a) + 4,
+            body.append(t(cx + (R1 + 17) * math.cos(a), cy + (R1 + 17) * math.sin(a) + 4,
                           date.strftime('%b').upper(), 10, 'mono muted', 'middle'))
     total = sum(d['count'] for d in days)
     active = sum(1 for d in days if d['count'])
@@ -501,7 +501,7 @@ def web_calendar():
     for i, (label, value, c) in enumerate(stats):
         x = 470 + (i % 2) * 200
         y = 110 + (i // 2) * 96
-        body.append(f'<g class="fade" style="animation-delay:{.3 + i * .15:.2f}s">'
+        body.append(f'<g class="fade" style="animation-delay:{.05 + i * .08:.2f}s">'
                     f'<rect x="{x}" y="{y - 30}" width="185" height="80" rx="10" fill="{PANEL}" stroke="{c}" stroke-opacity=".6"/>'
                     f'{t(x + 16, y + 10, value, 30, "b", extra=f"fill=\"{c}\"")}{t(x + 16, y + 34, label.upper(), 11, "mono muted")}</g>')
     bdate = dt.date.fromisoformat(busiest['date']).strftime('%d %b %Y')
