@@ -12,8 +12,10 @@ each own a section: Iron Man (web), Thor (software engineering) and
 Captain America (projects).
 """
 import datetime as dt
+import hashlib
 import json
 import math
+import re
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -823,7 +825,28 @@ def main():
         old.unlink()
     for fn in (hero, about, sense, stack, ironman_web, thor_software, mission_board, web_calendar, project_cards, timeline, certs, contact_cards, footer, doom_protocol):
         fn()
+    bust_readme_cache()
     print('rendered', len(list(OUT.glob('*.svg'))), 'cards')
+
+
+def bust_readme_cache():
+    """Stamp every card link in the README with a hash of the card's contents.
+
+    GitHub and browsers cache README images by URL, so an updated card can keep
+    showing its old version for a while. A ?v=<hash> that changes with the file
+    makes each new version a new URL.
+    """
+    readme = ROOT / 'README.md'
+    text = readme.read_text()
+
+    def stamp(m):
+        card = OUT / f'{m.group(1)}.svg'
+        if not card.exists():
+            return m.group(0)
+        digest = hashlib.sha1(card.read_bytes()).hexdigest()[:8]
+        return f'./cards/{m.group(1)}.svg?v={digest}'
+
+    readme.write_text(re.sub(r'\./cards/([\w-]+)\.svg(?:\?v=\w+)?', stamp, text))
 
 
 if __name__ == '__main__':
