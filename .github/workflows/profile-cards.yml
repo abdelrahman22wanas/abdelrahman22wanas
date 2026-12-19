@@ -24,9 +24,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Fetch contribution calendar
-        # keep the previous data if GitHub's markup changes
-        run: python scripts/fetch_contributions.py || echo "::warning::calendar fetch failed, keeping previous data"
+      - name: Fetch contribution calendar and GitHub stats
+        # whichever part fails keeps its previous data file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/fetch_contributions.py || echo "::warning::fetch failed, keeping previous data"
       - name: Render cards
         run: python scripts/render_cards.py
       - name: Commit changed cards

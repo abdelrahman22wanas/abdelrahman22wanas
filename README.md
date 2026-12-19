@@ -14,6 +14,7 @@
 <img src="./cards/ironman-web.svg?v=0ece82e3" width="100%" alt="Web skills: React, Next.js, TypeScript, Vite, Tailwind CSS, React Router, Three.js / R3F, Leaflet, D3, Node.js, NestJS, Express, FastAPI, Django + DRF, Spring Boot, Vercel Functions, REST APIs, PostgreSQL, Prisma, MySQL, SQLite, H2, Vercel KV, Flyway, Vercel, Docker, Docker Compose, Fly.io, Swagger / OpenAPI" />
 <img src="./cards/thor-software.svg?v=2dcfc727" width="100%" alt="Software engineering skills: Java 21, Python, C, TypeScript, JavaScript, SQL, Verilog HDL, PHP, JavaFX, JDBC, Sockets, PyQt6, fork / exec, Flex & Bison, Makefiles, Linux, Data structures, Graph algorithms, A* / Dijkstra, pandas, NumPy, scikit-learn, Matplotlib, OOP & design patterns, Maven multi-module, pnpm monorepo, JUnit, pytest, Vitest, Git, GitHub Actions, FSM design, Testbenches, Quartus" />
 <img src="./cards/web-calendar.svg?v=19fd662f" width="100%" alt="My GitHub contributions for the last year, woven into a web" />
+<img src="./cards/github-stats.svg?v=570175bd" width="100%" alt="GitHub stats: public repos, contributions, streaks and top languages" />
 
 <img src="./cards/mission-board.svg?v=18cd0553" width="100%" alt="Mission files: my projects" />
 
