@@ -41,7 +41,9 @@
 <img src="./cards/timeline.svg" width="100%" alt="Experience timeline" />
 <img src="./cards/certs.svg" width="100%" alt="Certifications" />
 
+<!-- Re-enable once the "Spin the contribution web-snake" workflow has run and published web-snake.svg to the output branch:
 <img src="https://raw.githubusercontent.com/abdelrahman22wanas/abdelrahman22wanas/output/web-snake.svg" width="100%" alt="Contribution graph eaten by a red and blue snake" />
+-->
 
 <img src="https://komarev.com/ghpvc/?username=abdelrahman22wanas&label=VISITORS+SENSED&color=e3262f&style=flat-square&labelColor=2156d9" alt="Profile views" />
 
