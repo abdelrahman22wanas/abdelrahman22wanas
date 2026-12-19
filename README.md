@@ -36,8 +36,6 @@
 <a href="https://github.com/abdelrahman22wanas/Phone-Book"><img src="./cards/project-17.svg" width="49%" alt="Phone Book: Contact manager with dark/light themes, animations and full input validation." /></a>
 <a href="https://github.com/abdelrahman22wanas/Basic-forks-and-C-Style-Development"><img src="./cards/project-18.svg" width="49%" alt="Process Management in C: fork(), job control, linking and loading, explained through small C programs." /></a>
 
-<sub>Live demos: <a href="https://smart-city-transportation-network-o.vercel.app/">Smart City Transportation</a> · <a href="https://advising-system.vercel.app/">Academic Advising System</a> · <a href="https://smart-booking-system-nine.vercel.app/">CareFlow Booking</a></sub>
-
 <img src="./cards/timeline.svg" width="100%" alt="Experience timeline" />
 <img src="./cards/certs.svg" width="100%" alt="Certifications" />
 
