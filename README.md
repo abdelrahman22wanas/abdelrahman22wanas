@@ -37,7 +37,7 @@
 <a href="https://github.com/abdelrahman22wanas/Phone-Book"><img src="./cards/project-17.svg?v=459589be" width="49%" alt="Phone Book: Contact manager with dark/light themes, animations and full input validation." /></a>
 <a href="https://github.com/abdelrahman22wanas/Basic-forks-and-C-Style-Development"><img src="./cards/project-18.svg?v=f438865c" width="49%" alt="Process Management in C: fork(), job control, linking and loading, explained through small C programs." /></a>
 
-<img src="./cards/timeline.svg?v=1a039620" width="100%" alt="Experience timeline" />
+<img src="./cards/timeline.svg?v=e40719df" width="100%" alt="Experience timeline" />
 <img src="./cards/certs.svg?v=391b5234" width="100%" alt="Certifications" />
 
 <!-- Re-enable once the "Spin the contribution web-snake" workflow has run and published web-snake.svg to the output branch:
